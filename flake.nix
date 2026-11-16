@@ -72,7 +72,7 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = [ pkgs.git fhsEnv ];
         shellHook = ''
-          echo "🚀 FEH Simulator dev shell loaded!"
+          echo "FEH Simulator dev shell loaded"
           echo "Type 'feh-env' to enter the FHS build container."
         '';
       };
