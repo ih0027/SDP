@@ -45,3 +45,4 @@ game
 #Environment and envrc cache
 .env
 .direnv/
+.envrc
