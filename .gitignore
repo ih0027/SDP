@@ -41,3 +41,7 @@ simulator_libraries/
 
 # Project specific
 game
+
+#Environment and envrc cache
+.env
+.direnv/
