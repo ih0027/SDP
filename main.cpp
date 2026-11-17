@@ -84,6 +84,7 @@ public:
     }
 };
 
+
 /**
  * @brief A class to manage loading and using images
  * @author Isaac Hershhorn
@@ -93,11 +94,10 @@ public:
 class ImageManager
 {
 private:
+    /* A map to store loaded images */
     std::unordered_map<std::string, FEHImage> images;
 
 public:
-    ImageManager() {};
-
     /**
      * @brief Returns the pointer to a loaded image or loads the image if it isn't already loaded
      * @param image The filename of the image to be loaded; should include .png
