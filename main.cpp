@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <string>
 
+using namespace std;
+
 struct
 {
     int x;
@@ -95,7 +97,7 @@ class ImageManager
 {
 private:
     /* A map to store loaded images */
-    std::unordered_map<std::string, FEHImage> images;
+    unordered_map<string, FEHImage> images;
 
 public:
     /**
