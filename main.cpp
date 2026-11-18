@@ -10,6 +10,10 @@
 
 using namespace std;
 
+/* Define structs used in the code*/
+/**
+ * @brief A struct to store a position. x and y represent the grid coordinate of the position. (0,0) is the upper right of the grid. 
+ */
 struct
 {
     int x;
@@ -23,25 +27,46 @@ struct
     int height, width;
 } typedef Box;
 
+/* Define abstract classes used in the code */
+
 /**
- * @brief A class to manage all sprites that will be displayed to the screen. 
- * @author ****
+ * @brief An abstract class to manage all sprites that will be displayed to the screen. Will be inherited by all objects that will need to be rendered.
+ * @author Isaac Hershhorn
  * Written to provide a base class for all things that will be displayed to the screen
+ * Written referencing https://www.w3schools.com/cpp/cpp_inheritance.asp and other pages in the section for information on inheritance and protected
+ * Also referenced https://www.w3schools.com/cpp/cpp_polymorphism.asp and other pages in the section for information on virtual functions and abstract classes
  */
 class Sprite
 {
-private:
+/* Values that should be accessed by classes inheriting this class */
+protected:
+    /* An array of all possible images for the sprite to display */
     FEHImage *images[SPRITE_MAX_IMAGES];
+    /* The array of the current image being displayed */
     int imageIndex;
 
+    /** 
+     * @brief A function to be used in constructors of sprite based classes to add images to the images array
+     * @param images The images to be added to the object's images array
+     * @param imageCount The number of images in the passed in images array
+     * @author Isaac Hershhorn
+     * Written to make writing constructors for daughter classes simpler 
+     */
+    void addImages(FEHImage *images[], int imageCount){
+        /* Add passed in images to the sprite's image array up to the max number of stored images */
+        for(int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++){
+            this->images[i] = images[i];
+        }
+    }
+
 public:
-    /* A hitbox representing the position and size of the sprite */
+    /* A box representing the position and size of the sprite */
     Box hitbox;
 
     /**
      * @brief Sets the position of the sprite
      * @param position The new position of the sprite
-     * @author ****
+     * @author Isaac Hershhorn
      * Written to allow the position of a sprite to be easily set
      */
     void setPose(Position position)
@@ -53,7 +78,7 @@ public:
      * @brief Sets the position of the sprite
      * @param x The new x position of the sprite
      * @param y The new y position of the sprite
-     * @author ****
+     * @author Isaac Hershhorn
      * Written to allow the position of a sprite to be easily set
      */
     void setPose(int x, int y)
@@ -64,9 +89,9 @@ public:
 
     /**
      * @brief Shifts the sprites position
-     * @param x The amount of pixels to shift the sprite in the x direction
-     * @param y The amount of pixels to shift the sprite in the y direction
-     * @author ****
+     * @param x The amount of grid spaces to shift the sprite in the x direction
+     * @param y The amount of grid spaces to shift the sprite in the y direction
+     * @author Isaac Hershhorn
      * Written to allow sprites to be easily shifted around 
      */
     void move(int x, int y)
@@ -76,60 +101,41 @@ public:
     }
 
     /** 
-     * @brief Adds the sprite's current image and the sprite's current location to the frame buffer
-     * @author ****
-     * Written to allow sprites to be rendered by just calling sprite.render()
+     * @brief Adds the sprite's current image at the sprite's current location to the frame buffer
+     * @author Isaac Hershhorn
+     * @param x The grid x position of the upper left of the screen
+     * @param y The grid y position of the upper right of the screen
+     * @param xPix The x position of the upper left of the screen within the grid space
+     * @param yPix The y position of the upper left of the screen within the grid space
+     * Written to allow all objects extending sprite to be rendered by just calling object.render(...)
      */
-    void render()
+    void render(int x,int y,int xPix,int yPix)
     {
+        /* Convert grid coordinates to pixel coordinates */
+        int renderx = (hitbox.pose.x - x) * 10 - xPix;
+        int rendery = (hitbox.pose.y - y) * 10 - yPix;
+        int w = hitbox.width *10;
+        int h = hitbox.height * 10;
         /* Don't render if fully off screen */
-        if (hitbox.pose.x + hitbox.width > 0 && hitbox.pose.x < LCD_WIDTH && hitbox.pose.y + hitbox.height > 0 && hitbox.pose.y < LCD_HEIGHT)
+        if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
         {
             /* Push the current image to the frame buffer */
-            (*images[imageIndex]).Draw(hitbox.pose.x, hitbox.pose.y);
+            (*images[imageIndex]).Draw(renderx, rendery);
         }
     }
 
     /**
-     * @brief Sets the image of the sprite
-     * @param image The index of the new image
-     * @author ****
-     * Written to allow the image of a sprite to be changed
+     * @brief A base template to allow all sprite based objects to have an update method
+     * Written referencing www.w3schools.com/cpp/cpp_abstract_classes.asp
+     * TODO figure out parameters
      */
-    void setImage(int image)
-    {
-        this->imageIndex = image;
-    }
-
-    /**
-     * @brief A class to manage all sprites that will be displayed to the screen
-     * @param x The x position of the sprite
-     * @param y The y position of the sprite
-     * @param width The width of the sprite
-     * @param height The height of the sprite
-     * @param images An array of pointers to each potential image the sprite can display
-     * @param image The index of the sprite's initial image
-     * @author ****
-     * Written to allow sprites to be easily assembled
-     */
-    Sprite(int x, int y, int width, int height, FEHImage *images[], int imageCount, int image)
-    {
-        hitbox.pose.x = x;
-        hitbox.pose.y = y;
-        hitbox.width = width;
-        hitbox.height = height;
-        imageIndex = image;
-        /* Add passed in images to the sprite's image array up to the max number of stored images */
-        for(int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++){
-            this->images[i] = images[i];
-        }
-    }
+    virtual void update() = 0;
 };
 
 
 /**
  * @brief A class to manage loading and using images
- * @author ****
+ * @author Isaac Hershhorn
  * Written to prevent loading the same image multiple times, reducing performance requirements
  * Written referencing https://www.geeksforgeeks.org/cpp/how-to-use-hashmap-in-cpp/
  */
@@ -144,7 +150,7 @@ public:
      * @brief Returns the pointer to a loaded image or loads the image if it isn't already loaded
      * @param image The filename of the image to be loaded; should include .png
      * @returns A pointer to the requested image
-     * @author ****
+     * @author Isaac Hershhorn
      * Written to allow the image manager to load images and return the pointer to them.
      *
      */
@@ -162,6 +168,8 @@ public:
     }
 };
 
+
+/* Main program */
 int main()
 {
     /* Initialize Global Variables */
@@ -171,13 +179,11 @@ int main()
     ImageManager im = ImageManager();
 
     FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
-    Sprite a = Sprite(1,1,1,1,l,1,0);
     /* Main Game Loop */
     while (true)
     {
         /* Render World */
         
-        a.render();
         LCD.Update();
         /* Process player movement */
     }
