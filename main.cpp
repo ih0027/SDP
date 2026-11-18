@@ -185,6 +185,8 @@ public:
      * @note The returned array will cease to function when gets() is called again
      * @author Isaac Hershhorn
      * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition 
+     * Referenced https://www.w3schools.com/cpp/cpp_vectors.asp for information on using vectors
+     * Referenced https://www.geeksforgeeks.org/cpp/how-to-return-a-local-array-from-a-cpp-function/ for how to return an array 
      */
     FEHImage** gets(vector<string> images){
         /* 
