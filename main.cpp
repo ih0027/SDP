@@ -210,12 +210,9 @@ public:
     }
 };
 
-void doggo(vector<int> dog){}
-
 /* Main program */
 int main()
 {
-    doggo({1, 2, 3});
     /* Initialize Global Variables */
     int clickx, clicky;
     bool isClicking;
