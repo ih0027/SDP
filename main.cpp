@@ -28,6 +28,11 @@ struct
     int height, width;
 } typedef Box;
 
+
+/* Define functions used in the code */
+
+
+
 /* Define abstract classes used in the code */
 
 /**
@@ -141,6 +146,18 @@ public:
      * TODO ADD BASE METHOD?
      */
     virtual void place() = 0;
+
+    /**
+     * @brief A base template to allow sprites to check if other sprites are avaiable to recieve an item
+     * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is right. 
+     * @param item The id of the item being passed in
+     * @returns A boolean value representing whether the item can be passed to this sprite
+     * @author Isaac Hershhorn
+     * Returns false by default so that sprites that can never accept items don't have to implement this method. 
+     */
+    virtual bool canRecieve(int direction, int item){
+        return false;
+    };
 };
 
 
@@ -222,10 +239,13 @@ int main()
 
     FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
     /* Main Game Loop */
+    LCD.Write("Touch the screen");
     while (true)
     {
         /* Render World */
-        
+        if(LCD.Touch(&clickx, &clicky)){
+            LCD.Write("Screen touched");
+        }
         LCD.Update();
         /* Process player movement */
     }
