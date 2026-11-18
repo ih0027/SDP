@@ -102,11 +102,11 @@ public:
 
     /** 
      * @brief Adds the sprite's current image at the sprite's current location to the frame buffer
-     * @author Isaac Hershhorn
      * @param x The grid x position of the upper left of the screen
      * @param y The grid y position of the upper right of the screen
      * @param xPix The x position of the upper left of the screen within the grid space
      * @param yPix The y position of the upper left of the screen within the grid space
+     * @author Isaac Hershhorn
      * Written to allow all objects extending sprite to be rendered by just calling object.render(...)
      */
     void render(int x,int y,int xPix,int yPix)
@@ -126,6 +126,7 @@ public:
 
     /**
      * @brief A base template to allow all sprite based objects to have an update method
+     * @author Isaac Hershhorn
      * Written referencing www.w3schools.com/cpp/cpp_abstract_classes.asp
      * TODO figure out parameters
      */
