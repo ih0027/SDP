@@ -131,6 +131,15 @@ public:
      * TODO figure out parameters
      */
     virtual void update() = 0;
+
+    /**
+     * @brief A base template to allow all sprite based objects to be placed with a common method
+     * @author Isaac Hershhorn
+     * Written referencing www.w3schools.com/cpp/cpp_abstract_classes.asp
+     * TODO FIGURE OUT PARAMETERS
+     * TODO ADD BASE METHOD?
+     */
+    virtual void place() = 0;
 };
 
 
