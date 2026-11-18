@@ -2,6 +2,7 @@
 #include "FEHImages.h"
 #include <unordered_map>
 #include <string>
+#include <vector>
 
 /* Define constants */
 
@@ -164,7 +165,7 @@ public:
      * Written to allow the image manager to load images and return the pointer to them.
      *
      */
-    FEHImage *get(std::string image)
+    FEHImage *get(string image)
     {
         /* If the image isn't already loaded, load it and add it to the images map */
         if (images.find(image) == images.end())
@@ -176,17 +177,49 @@ public:
         /* Return the pointer to the requested image */
         return &images[image];
     }
+
+    /**
+     * @brief Gets a set of images
+     * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
+     * @returns A pointer to an array containing pointers to the requested images
+     * @note The returned array will cease to function when gets() is called again
+     * @author Isaac Hershhorn
+     * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition 
+     */
+    FEHImage** gets(vector<string> images){
+        /* 
+        Defines an output array 
+        The array is static so that the values that are written to it are not lost when the function ends 
+        */
+        static FEHImage *out[SPRITE_MAX_IMAGES];
+
+        /* Clear the static output array */
+        for (int i = 0; i < SPRITE_MAX_IMAGES; i++){
+            out[i] = NULL;
+        }
+
+        /* Loop through all passed in image names or until the output array is full */
+        for(int i = 0; i < min(int(images.size()), SPRITE_MAX_IMAGES); i++){
+            /* For each add the image of that name to the output array */
+            out[i] = get(images[i]);
+        }
+        /* Return a pointer to the output array */
+        return out;
+    }
 };
 
+void doggo(vector<int> dog){}
 
 /* Main program */
 int main()
 {
+    doggo({1, 2, 3});
     /* Initialize Global Variables */
     int clickx, clicky;
     bool isClicking;
     int playerx, playery;
     ImageManager im = ImageManager();
+    
 
     FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
     /* Main Game Loop */
