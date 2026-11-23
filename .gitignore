@@ -46,3 +46,6 @@ game
 .env
 .direnv/
 .envrc
+
+#Backup files
+.bak
