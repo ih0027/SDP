@@ -48,4 +48,4 @@ game
 .envrc
 
 #Backup files
-.bak
+*.bak
