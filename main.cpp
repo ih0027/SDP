@@ -13,7 +13,7 @@ using namespace std;
 
 /* Define structs used in the code*/
 /**
- * @brief A struct to store a position. x and y represent the grid coordinate of the position. (0,0) is the upper right of the grid. 
+ * @brief A struct to store a position. x and y represent the grid coordinate of the position. (0,0) is the upper right of the grid.
  */
 struct
 {
@@ -28,13 +28,7 @@ struct
     int height, width;
 } typedef Box;
 
-
-/* Define functions used in the code */
-
-
-
 /* Define abstract classes used in the code */
-
 /**
  * @brief An abstract class to manage all sprites that will be displayed to the screen. Will be inherited by all objects that will need to be rendered.
  * @author Isaac Hershhorn
@@ -44,23 +38,25 @@ struct
  */
 class Sprite
 {
-/* Values that should be accessed by classes inheriting this class */
+    /* Values that should be accessed by classes inheriting this class */
 protected:
     /* An array of all possible images for the sprite to display */
     FEHImage *images[SPRITE_MAX_IMAGES];
     /* The array of the current image being displayed */
     int imageIndex;
 
-    /** 
+    /**
      * @brief A function to be used in constructors of sprite based classes to add images to the images array
      * @param images The images to be added to the object's images array
      * @param imageCount The number of images in the passed in images array
      * @author Isaac Hershhorn
-     * Written to make writing constructors for daughter classes simpler 
+     * Written to make writing constructors for daughter classes simpler
      */
-    void addImages(FEHImage *images[], int imageCount){
+    void addImages(FEHImage *images[], int imageCount)
+    {
         /* Add passed in images to the sprite's image array up to the max number of stored images */
-        for(int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++){
+        for (int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++)
+        {
             this->images[i] = images[i];
         }
     }
@@ -98,7 +94,7 @@ public:
      * @param x The amount of grid spaces to shift the sprite in the x direction
      * @param y The amount of grid spaces to shift the sprite in the y direction
      * @author Isaac Hershhorn
-     * Written to allow sprites to be easily shifted around 
+     * Written to allow sprites to be easily shifted around
      */
     void move(int x, int y)
     {
@@ -106,7 +102,7 @@ public:
         hitbox.pose.y += y;
     }
 
-    /** 
+    /**
      * @brief Adds the sprite's current image at the sprite's current location to the frame buffer
      * @param x The grid x position of the upper left of the screen
      * @param y The grid y position of the upper right of the screen
@@ -115,12 +111,12 @@ public:
      * @author Isaac Hershhorn
      * Written to allow all objects extending sprite to be rendered by just calling object.render(...)
      */
-    void render(int x,int y,int xPix,int yPix)
+    void render(int x, int y, int xPix, int yPix)
     {
         /* Convert grid coordinates to pixel coordinates */
         int renderx = (hitbox.pose.x - x) * 10 - xPix;
         int rendery = (hitbox.pose.y - y) * 10 - yPix;
-        int w = hitbox.width *10;
+        int w = hitbox.width * 10;
         int h = hitbox.height * 10;
         /* Don't render if fully off screen */
         if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
@@ -149,17 +145,17 @@ public:
 
     /**
      * @brief A base template to allow sprites to check if other sprites are avaiable to recieve an item
-     * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is right. 
+     * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is right.
      * @param item The id of the item being passed in
      * @returns A boolean value representing whether the item can be passed to this sprite
      * @author Isaac Hershhorn
-     * Returns false by default so that sprites that can never accept items don't have to implement this method. 
+     * Returns false by default so that sprites that can never accept items don't have to implement this method.
      */
-    virtual bool canRecieve(int direction, int item){
+    virtual bool canRecieve(int direction, int item)
+    {
         return false;
     };
 };
-
 
 /**
  * @brief A class to manage loading and using images
@@ -201,29 +197,70 @@ public:
      * @returns A pointer to an array containing pointers to the requested images
      * @note The returned array will cease to function when gets() is called again
      * @author Isaac Hershhorn
-     * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition 
+     * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition
      * Referenced https://www.w3schools.com/cpp/cpp_vectors.asp for information on using vectors
-     * Referenced https://www.geeksforgeeks.org/cpp/how-to-return-a-local-array-from-a-cpp-function/ for how to return an array 
+     * Referenced https://www.geeksforgeeks.org/cpp/how-to-return-a-local-array-from-a-cpp-function/ for how to return an array
      */
-    FEHImage** gets(vector<string> images){
-        /* 
-        Defines an output array 
-        The array is static so that the values that are written to it are not lost when the function ends 
+    FEHImage **gets(vector<string> images)
+    {
+        /*
+        Defines an output array
+        The array is static so that the values that are written to it are not lost when the function ends
         */
         static FEHImage *out[SPRITE_MAX_IMAGES];
 
         /* Clear the static output array */
-        for (int i = 0; i < SPRITE_MAX_IMAGES; i++){
+        for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
+        {
             out[i] = NULL;
         }
 
         /* Loop through all passed in image names or until the output array is full */
-        for(int i = 0; i < min(int(images.size()), SPRITE_MAX_IMAGES); i++){
+        for (int i = 0; i < min(int(images.size()), SPRITE_MAX_IMAGES); i++)
+        {
             /* For each add the image of that name to the output array */
             out[i] = get(images[i]);
         }
         /* Return a pointer to the output array */
         return out;
+    }
+
+    /**
+     * @brief Loads a set of images into a provided array
+     * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
+     * @param array The array to put the images into
+     * @author Isaac Hershhorn
+     * Written to allow arrays of images to be easily loaded into an existing array
+     */
+    void load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> images)
+    {
+        /* Load the images */
+        FEHImage **q = gets(images);
+
+        /* Copy the images into the provided array */
+        for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
+        {
+            array[i] = q[i];
+        }
+    }
+};
+
+/* Define a static image manager to be used for all image management */
+static ImageManager im;
+
+/* Define classes to represent different buildings in the game. These classes all extend Sprite */
+/**
+ * @brief Stuff
+ */
+class ConveyorBelt : public Sprite
+{
+private:
+    int heldItem = 0;
+
+public:
+    ConveyorBelt()
+    {
+        im.load(images, {""});
     }
 };
 
@@ -234,8 +271,6 @@ int main()
     int clickx, clicky;
     bool isClicking;
     int playerx, playery;
-    ImageManager im = ImageManager();
-    
 
     FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
     /* Main Game Loop */
@@ -243,7 +278,8 @@ int main()
     while (true)
     {
         /* Render World */
-        if(LCD.Touch(&clickx, &clicky)){
+        if (LCD.Touch(&clickx, &clicky))
+        {
             LCD.Write("Screen touched");
         }
         LCD.Update();
