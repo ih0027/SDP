@@ -10,7 +10,7 @@
 #define SPRITE_MAX_IMAGES 10
 
 using namespace std;
- 
+
 /* Define structs used in the code*/
 /**
  * @brief A struct to store a position. x and y represent the grid coordinate of the position. (0,0) is the upper right of the grid.
