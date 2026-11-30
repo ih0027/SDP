@@ -44,87 +44,18 @@ protected:
     FEHImage *images[SPRITE_MAX_IMAGES];
     /* The array of the current image being displayed */
     int imageIndex;
-
-    /**
-     * @brief A function to be used in constructors of sprite based classes to add images to the images array
-     * @param images The images to be added to the object's images array
-     * @param imageCount The number of images in the passed in images array
-     * @author Isaac Hershhorn
-     * Written to make writing constructors for daughter classes simpler
-     */
-    void addImages(FEHImage *images[], int imageCount)
-    {
-        /* Add passed in images to the sprite's image array up to the max number of stored images */
-        for (int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++)
-        {
-            this->images[i] = images[i];
-        }
-    }
+    void addImages(FEHImage *images[], int imageCount);
 
 public:
     /* A box representing the position and size of the sprite */
     Box hitbox;
 
-    /**
-     * @brief Sets the position of the sprite
-     * @param position The new position of the sprite
-     * @author Isaac Hershhorn
-     * Written to allow the position of a sprite to be easily set
-     */
-    void setPose(Position position)
-    {
-        hitbox.pose = position;
-    }
+    void setPose(Position position);
+    void setPose(int x, int y);
 
-    /**
-     * @brief Sets the position of the sprite
-     * @param x The new x position of the sprite
-     * @param y The new y position of the sprite
-     * @author Isaac Hershhorn
-     * Written to allow the position of a sprite to be easily set
-     */
-    void setPose(int x, int y)
-    {
-        hitbox.pose.x = x;
-        hitbox.pose.y = y;
-    }
+    void move(int x, int y);
 
-    /**
-     * @brief Shifts the sprites position
-     * @param x The amount of grid spaces to shift the sprite in the x direction
-     * @param y The amount of grid spaces to shift the sprite in the y direction
-     * @author Isaac Hershhorn
-     * Written to allow sprites to be easily shifted around
-     */
-    void move(int x, int y)
-    {
-        hitbox.pose.x += x;
-        hitbox.pose.y += y;
-    }
-
-    /**
-     * @brief Adds the sprite's current image at the sprite's current location to the frame buffer
-     * @param x The grid x position of the upper left of the screen
-     * @param y The grid y position of the upper right of the screen
-     * @param xPix The x position of the upper left of the screen within the grid space
-     * @param yPix The y position of the upper left of the screen within the grid space
-     * @author Isaac Hershhorn
-     * Written to allow all objects extending sprite to be rendered by just calling object.render(...)
-     */
-    void render(int x, int y, int xPix, int yPix)
-    {
-        /* Convert grid coordinates to pixel coordinates */
-        int renderx = (hitbox.pose.x - x) * 10 - xPix;
-        int rendery = (hitbox.pose.y - y) * 10 - yPix;
-        int w = hitbox.width * 10;
-        int h = hitbox.height * 10;
-        /* Don't render if fully off screen */
-        if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
-        {
-            /* Push the current image to the frame buffer */
-            (*images[imageIndex]).Draw(renderx, rendery);
-        }
-    }
+    void render(int x, int y, int xPix, int yPix);
 
     /**
      * @brief A base template to allow all sprite based objects to have an update method
@@ -170,79 +101,9 @@ private:
     unordered_map<string, FEHImage> images;
 
 public:
-    /**
-     * @brief Returns the pointer to a loaded image or loads the image if it isn't already loaded
-     * @param image The filename of the image to be loaded; should include .png
-     * @returns A pointer to the requested image
-     * @author Isaac Hershhorn
-     * Written to allow the image manager to load images and return the pointer to them.
-     *
-     */
-    FEHImage *get(string image)
-    {
-        /* If the image isn't already loaded, load it and add it to the images map */
-        if (images.find(image) == images.end())
-        {
-            images[image] = FEHImage();
-            images[image].Open(image.c_str());
-        }
-
-        /* Return the pointer to the requested image */
-        return &images[image];
-    }
-
-    /**
-     * @brief Gets a set of images
-     * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
-     * @returns A pointer to an array containing pointers to the requested images
-     * @note The returned array will cease to function when gets() is called again
-     * @author Isaac Hershhorn
-     * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition
-     * Referenced https://www.w3schools.com/cpp/cpp_vectors.asp for information on using vectors
-     * Referenced https://www.geeksforgeeks.org/cpp/how-to-return-a-local-array-from-a-cpp-function/ for how to return an array
-     */
-    FEHImage **gets(vector<string> images)
-    {
-        /*
-        Defines an output array
-        The array is static so that the values that are written to it are not lost when the function ends
-        */
-        static FEHImage *out[SPRITE_MAX_IMAGES];
-
-        /* Clear the static output array */
-        for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
-        {
-            out[i] = NULL;
-        }
-
-        /* Loop through all passed in image names or until the output array is full */
-        for (int i = 0; i < min(int(images.size()), SPRITE_MAX_IMAGES); i++)
-        {
-            /* For each add the image of that name to the output array */
-            out[i] = get(images[i]);
-        }
-        /* Return a pointer to the output array */
-        return out;
-    }
-
-    /**
-     * @brief Loads a set of images into a provided array
-     * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
-     * @param array The array to put the images into
-     * @author Isaac Hershhorn
-     * Written to allow arrays of images to be easily loaded into an existing array
-     */
-    void load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> images)
-    {
-        /* Load the images */
-        FEHImage **q = gets(images);
-
-        /* Copy the images into the provided array */
-        for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
-        {
-            array[i] = q[i];
-        }
-    }
+    FEHImage *get(string image);
+    FEHImage **gets(vector<string> images);
+    void load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> images);
 };
 
 /* Define a static image manager to be used for all image management */
@@ -284,5 +145,159 @@ int main()
         }
         LCD.Update();
         /* Process player movement */
+    }
+}
+
+/* Function definitions */
+/* Sprite function definitions */
+
+/**
+ * @brief A function to be used in constructors of sprite based classes to add images to the images array
+ * @param images The images to be added to the object's images array
+ * @param imageCount The number of images in the passed in images array
+ * @author Isaac Hershhorn
+ * Written to make writing constructors for daughter classes simpler
+ */
+void Sprite::addImages(FEHImage *images[], int imageCount)
+{
+    /* Add passed in images to the sprite's image array up to the max number of stored images */
+    for (int i = 0; i < min(SPRITE_MAX_IMAGES, imageCount); i++)
+    {
+        this->images[i] = images[i];
+    }
+}
+
+/**
+ * @brief Sets the position of the sprite
+ * @param position The new position of the sprite
+ * @author Isaac Hershhorn
+ * Written to allow the position of a sprite to be easily set
+ */
+void Sprite::setPose(Position position)
+{
+    hitbox.pose = position;
+}
+
+/**
+ * @brief Sets the position of the sprite
+ * @param x The new x position of the sprite
+ * @param y The new y position of the sprite
+ * @author Isaac Hershhorn
+ * Written to allow the position of a sprite to be easily set
+ */
+void Sprite::setPose(int x, int y)
+{
+    hitbox.pose.x = x;
+    hitbox.pose.y = y;
+}
+
+/**
+ * @brief Shifts the sprites position
+ * @param x The amount of grid spaces to shift the sprite in the x direction
+ * @param y The amount of grid spaces to shift the sprite in the y direction
+ * @author Isaac Hershhorn
+ * Written to allow sprites to be easily shifted around
+ */
+void Sprite::move(int x, int y)
+{
+    hitbox.pose.x += x;
+    hitbox.pose.y += y;
+}
+
+/**
+ * @brief Adds the sprite's current image at the sprite's current location to the frame buffer
+ * @param x The grid x position of the upper left of the screen
+ * @param y The grid y position of the upper right of the screen
+ * @param xPix The x position of the upper left of the screen within the grid space
+ * @param yPix The y position of the upper left of the screen within the grid space
+ * @author Isaac Hershhorn
+ * Written to allow all objects extending sprite to be rendered by just calling object.render(...)
+ */
+void Sprite::render(int x, int y, int xPix, int yPix)
+{
+    /* Convert grid coordinates to pixel coordinates */
+    int renderx = (hitbox.pose.x - x) * 10 - xPix;
+    int rendery = (hitbox.pose.y - y) * 10 - yPix;
+    int w = hitbox.width * 10;
+    int h = hitbox.height * 10;
+    /* Don't render if fully off screen */
+    if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
+    {
+        /* Push the current image to the frame buffer */
+        (*images[imageIndex]).Draw(renderx, rendery);
+    }
+}
+
+/* FEH Image Manager Function Definitions */
+/**
+ * @brief Returns the pointer to a loaded image or loads the image if it isn't already loaded
+ * @param image The filename of the image to be loaded; should include .png
+ * @returns A pointer to the requested image
+ * @author Isaac Hershhorn
+ * Written to allow the image manager to load images and return the pointer to them.
+ */
+FEHImage *ImageManager::get(string image)
+{
+    /* If the image isn't already loaded, load it and add it to the images map */
+    if (images.find(image) == images.end())
+    {
+        images[image] = FEHImage();
+        images[image].Open(image.c_str());
+    }
+
+    /* Return the pointer to the requested image */
+    return &images[image];
+}
+
+/**
+ * @brief Gets a set of images
+ * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
+ * @returns A pointer to an array containing pointers to the requested images
+ * @note The returned array will cease to function when gets() is called again
+ * @author Isaac Hershhorn
+ * Written to allow arrays of images to be more easily obtained and to allow them to be got in a single line as part of a Sprite based class's definition
+ * Referenced https://www.w3schools.com/cpp/cpp_vectors.asp for information on using vectors
+ * Referenced https://www.geeksforgeeks.org/cpp/how-to-return-a-local-array-from-a-cpp-function/ for how to return an array
+ */
+FEHImage **ImageManager::gets(vector<string> images)
+{
+    /*
+    Defines an output array
+    The array is static so that the values that are written to it are not lost when the function ends
+    */
+    static FEHImage *out[SPRITE_MAX_IMAGES];
+
+    /* Clear the static output array */
+    for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
+    {
+        out[i] = NULL;
+    }
+
+    /* Loop through all passed in image names or until the output array is full */
+    for (int i = 0; i < min(int(images.size()), SPRITE_MAX_IMAGES); i++)
+    {
+        /* For each add the image of that name to the output array */
+        out[i] = get(images[i]);
+    }
+    /* Return a pointer to the output array */
+    return out;
+}
+
+/**
+ * @brief Loads a set of images into a provided array
+ * @param images The images to be loaded; Intended to be used in the *.gets({"name1", "name2"}); syntax.
+ * @param array The array to put the images into
+ * @author Isaac Hershhorn
+ * Written to allow arrays of images to be easily loaded into an existing array
+ */
+void ImageManager::load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> images)
+{
+    /* Load the images */
+    FEHImage **q = gets(images);
+
+    /* Copy the images into the provided array */
+    for (int i = 0; i < SPRITE_MAX_IMAGES; i++)
+    {
+        array[i] = q[i];
     }
 }
