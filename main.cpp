@@ -8,6 +8,8 @@
 
 /** The maximum number of images that a sprite can store */
 #define SPRITE_MAX_IMAGES 10
+#define GRID_X 100 // TODO find real values
+#define GRID_Y 100 // TODO find real values
 
 using namespace std;
 
@@ -63,16 +65,7 @@ public:
      * Written referencing www.w3schools.com/cpp/cpp_abstract_classes.asp
      * TODO figure out parameters
      */
-    virtual void update() = 0;
-
-    /**
-     * @brief A base template to allow all sprite based objects to be placed with a common method
-     * @author Isaac Hershhorn
-     * Written referencing www.w3schools.com/cpp/cpp_abstract_classes.asp
-     * TODO FIGURE OUT PARAMETERS
-     * TODO ADD BASE METHOD?
-     */
-    virtual void place() = 0;
+    virtual void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) = 0;
 
     /**
      * @brief A base template to allow sprites to check if other sprites are avaiable to recieve an item
@@ -110,6 +103,28 @@ public:
 static ImageManager im;
 
 /* Define classes to represent different buildings in the game. These classes all extend Sprite */
+/**
+ * @brief A class to represent an empty point on the world array
+ * @author Isaac Hershhorn
+ * Written to allow empty spaces to exist on the world array without special handling
+ */
+class EmptySprite : public Sprite
+{
+public:
+    EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X]);
+
+    /**
+     * @brief Updates the empty sprite by doing nothing
+     * @param above The pointer to the sprite above this sprite
+     * @param below The pointer to the sprite below this sprite
+     * @param left The pointer to the sprite to the left of this sprite
+     * @param right The pointer to the sprite to the right of this sprite
+     * @author Isaac Hershhorn
+     * Written to allow empty sprites to have their .update() function called without extra processing
+     */
+    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+};
+
 /**
  * @brief Stuff
  */
@@ -300,4 +315,25 @@ void ImageManager::load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> image
     {
         array[i] = q[i];
     }
+}
+
+/* Empty sprite function definitions */
+/**
+ * @brief Creates an empty sprite instance and adds it to the world array
+ * @param x The grid x position of the empty sprite
+ * @param y The grid y position of the empty sprite
+ * @param array The world array
+ * @returns The empty sprite created
+ * @author Isaac Hershhorn
+ * Written to allow empty sprites to be easily created and added to world array
+ * Written referencing https://www.geeksforgeeks.org/cpp/this-pointer-in-c/
+ */
+EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X])
+{
+    im.load(images, {""}); // TODO add empty image sprite
+    imageIndex = 0;
+    hitbox.width = 1;
+    hitbox.height = 1;
+    setPose(x, y);
+    array[x][y] = this;
 }
