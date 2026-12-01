@@ -6,7 +6,6 @@
 #include <string.h>
 #include <string>
 #include <vector>
-#include <time.h>
 
 /* Define constants */
 /** @brief The maximum number of images that a sprite can store */
@@ -19,7 +18,7 @@
 /* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
 
 /** @brief Time used for tracking fps  */
-float time;
+float lastTime;
 /** @brief Variables for storing mouse position */
 int mouseX, mouseY;
 /** Stores whether the screen is currently touched */
@@ -196,34 +195,21 @@ class Button{
 /* Declare functions used in the code */
 void startFrame();
 void endFrame();
+void updateScreen();
 
 /* Main program */
 int main()
 {
-    /* Initialize Global Variables */
-    int clickx, clicky;
-    bool isClicking;
-    int playerx, playery;
-    Camera cam;
-
-    FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
     /* Main Game Loop */
     LCD.Write("Touch the screen");
+    Button b = Button(1,1,50,30,RED,"Test",WHITE,true);
+    updateScreen();
     while (true)
     {
-        /* Render World */
-        if (LCD.Touch(&clickx, &clicky))
-        {
-            LCD.Write("Screen touched");
-            Sleep(150);
-        }
-
-        /*Camerapan if player pressed wasd or arrowkeys
-        Use cam.xPix or cam.yPix for the sprites*/
-        cam.CameraPan();
-
-        LCD.Update();
-        /* Process player movement */
+        startFrame();
+        b.render();
+        cout << b.isPressed();
+        updateScreen();
     }
 }
 
@@ -463,7 +449,7 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
  * @author Isaac Hershhorn
  * Written to allow buttons to easily check if they are clicked
  */
-bool Button::isPressed(bool refresh=false){
+bool Button::isPressed(bool refresh){
     // Update the screen if requested 
     if(refresh){
         screenTouched = LCD.Touch(&mouseX, &mouseY);
@@ -523,7 +509,7 @@ void Button::setDimensions(int width, int height){
  */
 void startFrame()
 {
-    time = TimeNow();
+    lastTime = TimeNow();
 }
 
 /** 
@@ -533,5 +519,14 @@ void startFrame()
  */
 void endFrame()
 {
-    Sleep((1 / FPS) - (time - TimeNow()));
+    Sleep((1 / FPS) - (lastTime - TimeNow()));
+}
+
+/**
+ * @brief Updates the screen and mouse values
+ * @author Isaac Hershhorn
+ * Written to allow the mouse values to be easily gotten
+ */
+void updateScreen(){
+    screenTouched = LCD.Touch(&mouseX, &mouseY);
 }
