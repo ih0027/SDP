@@ -140,6 +140,21 @@ public:
     }
 };
 
+class Camera
+{
+    public:
+
+    /*Variables for moving the camera*/
+    int PanX = 0;
+    int PanY = 0;
+    int CamMovement = 5;
+
+    /*Function that takes the variables and moves the camera */
+    void CameraPan();
+
+};
+
+
 /* Main program */
 int main()
 {
@@ -147,6 +162,7 @@ int main()
     int clickx, clicky;
     bool isClicking;
     int playerx, playery;
+    Camera cam;
 
     FEHImage *l[SPRITE_MAX_IMAGES] = {im.get("dog.png")};
     /* Main Game Loop */
@@ -159,11 +175,38 @@ int main()
             LCD.Write("Screen touched");
         }
         LCD.Update();
+        /*Camerapan if player pressed wasd or arrowkeys*/
+        cam.CameraPan();
         /* Process player movement */
     }
 }
 
 /* Function definitions */
+
+/* Camera movement function definitions */
+void Camera::CameraPan()
+{
+    char MovementKey = getchar();
+
+    /*Takes the key input of a capital of lower case and moves the screen that way*/
+    if(MovementKey == 'w' || MovementKey == 'W')
+    {
+        PanY = PanY - CamMovement;
+    }
+    else if (MovementKey == 's' || MovementKey == 'S')
+    {
+        PanY = PanY + CamMovement;
+    }
+    else if (MovementKey == 'a' || MovementKey == 'A')
+    {
+        PanX = PanX - CamMovement;
+    }
+    else if (MovementKey == 'd' || MovementKey == 'D')
+    {
+        PanX = PanX + CamMovement;
+    }
+}
+
 /* Sprite function definitions */
 
 /**
