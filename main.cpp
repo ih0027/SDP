@@ -579,10 +579,11 @@ int menu(){
                 // Stats
                 LCD.Write("Playtime: ");
                 LCD.Write(50); //TODO Replace with real playtime
-                LCD.Write(" min \n");
+                LCD.Write(" min");
+                LCD.WriteLine("");
                 LCD.Write("Objectives Completed: ");
                 LCD.Write(0);
-                LCD.Write("\n");
+                LCD.WriteLine("");
                 LCD.Write("Material Recycled: ");
                 LCD.Write(4);
                 LCD.Write(" lbs");
@@ -592,14 +593,19 @@ int menu(){
                 break;
             case 'i':
                 // Instructions
-                LCD.Write("Your goal is process waste into usable products. Pan the camera with wasd or arrow keys. Use the number keys to select a structure and click to place. ");
+                LCD.WriteLine("Your goal is process waste into usable products.");
+                LCD.WriteLine("Pan the camera with wasd or arrow keys.");
+                LCD.WriteLine("Use the number keys to select a structure and click to place.");
                 if(Keyboard.isPressed(KEY_ESCAPE)){
                     state = 'm';
                 }
                 break;
             case 'c':
                 // Credits
-                LCD.Write("A game by\nIsaac Hershhhorn and Brady Parker\nImages From _____\nCode created referencing FEH SPD Simulator Docs");
+                LCD.WriteLine("A game by");
+                LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
+                LCD.WriteLine("Images From _____");
+                LCD.WriteLine("Code created referencing FEH SPD Simulator Docs");
                 if(Keyboard.isPressed(KEY_ESCAPE)){
                     state = 'm';
                 }
