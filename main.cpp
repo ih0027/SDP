@@ -559,6 +559,7 @@ int menu(){
         switch(state){
             case 'm':
                 // Main menu
+                LCD.SetBackgroundColor(GREEN);
                 LCD.WriteAt("REFACTORY", 100,0);
                 play.render();
                 stats.render();
