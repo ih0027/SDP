@@ -153,9 +153,12 @@ public:
     }
 };
 
+/**
+ * @brief class that represents the camera movement 
+ * @author Brady Parker
+ */
 class Camera
 {
-
 public:
     /*Variables for moving the camera*/
     int PanX = 0;
@@ -215,7 +218,10 @@ int main()
 
 /* Function definitions */
 
-/* Camera movement function definitions */
+/**
+ * @brief function in camera class that implements wasd and arrowkeys to move the gridpoint in the upper left 
+ * @author Brady Parker
+ */
 void Camera::CameraPan()
 {
 
