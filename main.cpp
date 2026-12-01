@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <string>
 #include <vector>
+#include <windows.h>
+#include <time.h>
 
 /* Define constants */
 
@@ -175,8 +177,9 @@ int main()
         if (LCD.Touch(&clickx, &clicky))
         {
             LCD.Write("Screen touched");
+            Sleep(150);
         }
-        
+
         /*Camerapan if player pressed wasd or arrowkeys
         Use cam.xPix or cam.yPix for the sprites*/
         cam.CameraPan();
@@ -191,25 +194,24 @@ int main()
 /* Camera movement function definitions */
 void Camera::CameraPan()
 {
-    char MovementKey = getchar();
 
     /*Takes the key input of a capital of lower case and moves the screen that way*/
-    if(MovementKey == 'w' || MovementKey == 'W')
+    if(GetAsyncKeyState('w') || GetAsyncKeyState('W'))
     {
         PanY = PanY - CamMovement;
         yPix = PanY;
     }
-    else if (MovementKey == 's' || MovementKey == 'S')
+    else if (GetAsyncKeyState('s') || GetAsyncKeyState('S'))
     {
         PanY = PanY + CamMovement;
         yPix = PanY;
     }
-    else if (MovementKey == 'a' || MovementKey == 'A')
+    else if (GetAsyncKeyState('a') || GetAsyncKeyState('A'))
     {
         PanX = PanX - CamMovement;
         xPix = PanX;
     }
-    else if (MovementKey == 'd' || MovementKey == 'D')
+    else if (GetAsyncKeyState('d') || GetAsyncKeyState('W'))
     {
         PanX = PanX + CamMovement;
         xPix = PanX;
