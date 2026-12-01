@@ -3,6 +3,7 @@
 #include "FEHUtility.h"
 #include "FEHKeyboard.h"
 #include <unordered_map>
+#include <string.h>
 #include <string>
 #include <vector>
 #include <time.h>
@@ -19,6 +20,10 @@
 
 /** @brief Time used for tracking fps  */
 float time;
+/** @brief Variables for storing mouse position */
+int mouseX, mouseY;
+/** Stores whether the screen is currently touched */
+bool screenTouched;
 
 using namespace std;
 
@@ -162,6 +167,30 @@ public:
 
     /*Function that takes the variables and moves the camera */
     void CameraPan();
+};
+
+
+/**
+ * @brief Class to create buttons for menus 
+ * @author Isaac Hershhorn
+ * Written to allow buttons to be easily created and used 
+ */
+class Button{
+    private:
+        // The color of the button and the text
+        unsigned int buttonColor, textColor;
+        // The text for the button to display 
+        char text[40];
+        // Parameters that store button position and dimensions 
+        int x,y,width,height;
+        // Stores whether the button is filled in 
+        bool fill; 
+    public: 
+        Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill);
+        bool isPressed(bool refresh=false);
+        void render();
+        void setPosition(int x, int y);
+        void setDimensions(int width, int height);
 };
 
 /* Declare functions used in the code */
@@ -399,6 +428,91 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X])
     hitbox.height = 1;
     setPose(x, y);
     array[x][y] = this;
+}
+
+/* Button function definitions */
+/**
+ * @brief Creates a button
+ * @param x The x pixel position of the button 
+ * @param y The y pixel position of the button
+ * @param width The width in pixels of the button
+ * @param height The height in pixels of the button
+ * @param buttonColor The color of the button
+ * @param text The text contents of the button 
+ * @param textColor The color of the text
+ * @param fill Whether to fill the button in when rendering
+ * @return A new button
+ * @author Isaac Hershhorn
+ * Written to allow buttons to be easily created 
+ */
+Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill){
+    this->x = x;
+    this->y = y;
+    this->width = width;
+    this->height = height; 
+    this->buttonColor = buttonColor;
+    strcpy(this->text, text);
+    this->textColor = textColor;
+    this->fill = fill;
+}
+
+/**
+ * @brief Returns if the button is currently clicked
+ * @param refresh Whether to refresh the screen when checking
+ * @return Whether the button is clicked
+ * @author Isaac Hershhorn
+ * Written to allow buttons to easily check if they are clicked
+ */
+bool Button::isPressed(bool refresh=false){
+    // Update the screen if requested 
+    if(refresh){
+        screenTouched = LCD.Touch(&mouseX, &mouseY);
+    }
+    if(screenTouched){
+        if(mouseX > x && mouseX < x+width && mouseY > y && mouseY < y+height){
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @brief Draws the button to the screen buffer
+ * @author Isaac Hershhorn
+ * Written to allow buttons to be easily rendered
+ */
+void Button::render(){
+    LCD.SetFontColor(buttonColor);
+    LCD.DrawRectangle(x,y,width,height);
+    if(fill){
+        LCD.FillRectangle(x,y,width,height);
+    }
+    LCD.SetFontColor(textColor);
+    LCD.WriteAt(text, x, y);   
+}
+
+/**
+ * @brief Sets the x and y of the button
+ * @param x The new x position
+ * @param y The new y position
+ * @author Isaac Hershhorn
+ * Written to allow the position of buttons to be easily set
+ */
+void Button::setPosition(int x, int y){
+    this->x = x;
+    this->y = y;
+}
+
+/**
+ * @brief Sets the width and height of the button
+ * @param width The new width of the button 
+ * @param height The new height of the button
+ * @author Isaac Hershhorn
+ * Written to allow the dimensions of buttons to be easily set 
+ */
+void Button::setDimensions(int width, int height){
+    this-> width = width;
+    this->height = height;
 }
 
 /* Other function definitions */
