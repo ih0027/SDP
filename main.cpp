@@ -209,7 +209,7 @@ int main()
     Button b = Button(1,1,50,30,RED,"Test",WHITE,true);
     updateScreen();
     switch(menu()){
-        case 1:
+        case 1: //TODO Switch based on returned value to load or create a new game 
             LCD.Write("Play Game Here");
             while(1){
                 LCD.Update();
@@ -566,7 +566,7 @@ int menu(){
                 credits.render();
                 if(play.isPressed()){
                     updateScreen();
-                    return 1;
+                    return 1; //TODO Add selection for new game or load and return 1 for load, 0 for new 
                 } else if(stats.isPressed()){
                     state = 's';
                 } else if(instructions.isPressed()){
