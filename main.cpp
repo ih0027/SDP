@@ -8,11 +8,17 @@
 #include <time.h>
 
 /* Define constants */
-
-/** The maximum number of images that a sprite can store */
+/** @brief The maximum number of images that a sprite can store */
 #define SPRITE_MAX_IMAGES 10
 #define GRID_X 100 // TODO find real values
 #define GRID_Y 100 // TODO find real values
+/** The number of frames per second the game runs at  */
+#define FPS 60.0
+
+/* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
+
+/** @brief Time used for tracking fps  */
+float time;
 
 using namespace std;
 
@@ -146,7 +152,7 @@ public:
 class Camera
 {
 
-    public:
+public:
     /*Variables for moving the camera*/
     int PanX = 0;
     int PanY = 0;
@@ -156,9 +162,11 @@ class Camera
 
     /*Function that takes the variables and moves the camera */
     void CameraPan();
-
 };
 
+/* Declare functions used in the code */
+void startFrame();
+void endFrame();
 
 /* Main program */
 int main()
@@ -197,12 +205,12 @@ void Camera::CameraPan()
 {
 
     /*Takes the key input of a capital of lower case and moves the screen that way*/
-    if(Keyboard.areAnyPressed({KEY_W, KEY_UP}))
+    if (Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
         PanY = PanY - CamMovement;
         yPix = PanY;
     }
-    else if (Keyboard.areAnyPressed({KEY_S,KEY_DOWN}))
+    else if (Keyboard.areAnyPressed({KEY_S, KEY_DOWN}))
     {
         PanY = PanY + CamMovement;
         yPix = PanY;
@@ -391,4 +399,25 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X])
     hitbox.height = 1;
     setPose(x, y);
     array[x][y] = this;
+}
+
+/* Other function definitions */
+/**
+ * @brief Starts a frame. Should always be run at the beginning of a frame before any processing. 
+ * @author Isaac Hershhorn
+ * Written to allow a frame to be easily and consistently started.
+ */
+void startFrame()
+{
+    time = TimeNow();
+}
+
+/** 
+ * @brief Sleeps for a certain amount of time to allow a consistent fps to be mantained. Should be run after all processing for a frame is done. 
+ * @author Isaac Hershhorn
+ * Written to allow frames to be easily and consistently ended while mantaining a constant fps 
+ */
+void endFrame()
+{
+    Sleep((1 / FPS) - (time - TimeNow()));
 }
