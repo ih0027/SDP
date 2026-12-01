@@ -1,9 +1,10 @@
 #include "FEHLCD.h"
 #include "FEHImages.h"
+#include "FEHUtility.h"
+#include "FEHKeyboard.h"
 #include <unordered_map>
 #include <string>
 #include <vector>
-#include <windows.h>
 #include <time.h>
 
 /* Define constants */
@@ -196,22 +197,22 @@ void Camera::CameraPan()
 {
 
     /*Takes the key input of a capital of lower case and moves the screen that way*/
-    if(GetAsyncKeyState('w') || GetAsyncKeyState('W'))
+    if(Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
         PanY = PanY - CamMovement;
         yPix = PanY;
     }
-    else if (GetAsyncKeyState('s') || GetAsyncKeyState('S'))
+    else if (Keyboard.areAnyPressed({KEY_S,KEY_DOWN}))
     {
         PanY = PanY + CamMovement;
         yPix = PanY;
     }
-    else if (GetAsyncKeyState('a') || GetAsyncKeyState('A'))
+    else if (Keyboard.areAnyPressed({KEY_A, KEY_LEFT}))
     {
         PanX = PanX - CamMovement;
         xPix = PanX;
     }
-    else if (GetAsyncKeyState('d') || GetAsyncKeyState('W'))
+    else if (Keyboard.areAnyPressed({KEY_D, KEY_RIGHT}))
     {
         PanX = PanX + CamMovement;
         xPix = PanX;
