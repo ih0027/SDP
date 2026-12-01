@@ -536,6 +536,7 @@ void endFrame()
  */
 void updateScreen(){
     screenTouched = LCD.Touch(&mouseX, &mouseY);
+    LCD.WriteLine("");
     LCD.Clear();
 }
 
@@ -589,7 +590,7 @@ int menu(){
                 break;
             case 'i':
                 // Instructions
-                LCD.Write("");
+                LCD.Write("Your goal is process waste into usable products. Pan the camera with wasd or arrow keys. Use the number keys to select a structure and click to place. ");
                 if(Keyboard.isPressed(KEY_ESCAPE)){
                     state = 'm';
                 }
