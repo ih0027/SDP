@@ -196,6 +196,7 @@ class Button{
 void startFrame();
 void endFrame();
 void updateScreen();
+int menu();
 
 /* Main program */
 int main()
@@ -204,12 +205,12 @@ int main()
     LCD.Write("Touch the screen");
     Button b = Button(1,1,50,30,RED,"Test",WHITE,true);
     updateScreen();
-    while (true)
-    {
-        startFrame();
-        b.render();
-        cout << b.isPressed();
-        updateScreen();
+    switch(menu()){
+        case 1:
+            LCD.Write("Play Game Here");
+            while(1){
+                LCD.Update();
+            }
     }
 }
 
@@ -529,4 +530,73 @@ void endFrame()
  */
 void updateScreen(){
     screenTouched = LCD.Touch(&mouseX, &mouseY);
+    LCD.Clear();
+}
+
+/** 
+ * @brief Renders the main menu and handles it
+ * @returns An integer corresponding to the selected option
+ */
+int menu(){
+    // Tracks the state of the menu
+    char state = 'm';
+    int width = LCD_WIDTH/3+30;
+    Button play = Button(10,1*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Play", WHITE, true);
+    Button stats = Button(LCD_WIDTH/2 +10,1*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Stats", WHITE, true);
+    Button instructions = Button(10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "How to play", WHITE, true);
+    Button credits = Button(LCD_WIDTH/2 +10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Credits", WHITE, true);;
+    while(true){
+        startFrame();
+        switch(state){
+            case 'm':
+                // Main menu
+                LCD.WriteAt("REFACTORY", 100,0);
+                play.render();
+                stats.render();
+                instructions.render();
+                credits.render();
+                if(play.isPressed()){
+                    updateScreen();
+                    return 1;
+                } else if(stats.isPressed()){
+                    state = 's';
+                } else if(instructions.isPressed()){
+                    state = 'i';
+                } else if(credits.isPressed()){
+                    state = 'c';
+                }
+                break;
+            case 's':
+                // Stats
+                LCD.Write("Playtime: ");
+                LCD.Write(50); //TODO Replace with real playtime
+                LCD.Write(" min \n");
+                LCD.Write("Objectives Completed: ");
+                LCD.Write(0);
+                LCD.Write("\n");
+                LCD.Write("Material Recycled: ");
+                LCD.Write(4);
+                LCD.Write(" lbs");
+                if(Keyboard.isPressed(KEY_ESCAPE)){
+                    state = 'm';
+                }
+                break;
+            case 'i':
+                // Instructions
+                LCD.Write("");
+                if(Keyboard.isPressed(KEY_ESCAPE)){
+                    state = 'm';
+                }
+                break;
+            case 'c':
+                // Credits
+                LCD.Write("A game by\nIsaac Hershhhorn and Brady Parker\nImages From _____\nCode created referencing FEH SPD Simulator Docs");
+                if(Keyboard.isPressed(KEY_ESCAPE)){
+                    state = 'm';
+                }
+                break;
+        }
+        endFrame();
+        updateScreen();
+    }
 }
