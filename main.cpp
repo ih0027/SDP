@@ -536,13 +536,15 @@ void endFrame()
  */
 void updateScreen(){
     screenTouched = LCD.Touch(&mouseX, &mouseY);
-    LCD.WriteLine("");
+    LCD.WriteLine(""); // Resets the cursor position
     LCD.Clear();
 }
 
 /** 
  * @brief Renders the main menu and handles it
  * @returns An integer corresponding to the selected option
+ * @author Isaac Hershhorn
+ * Written to fully contain menu functionality 
  */
 int menu(){
     // Tracks the state of the menu
