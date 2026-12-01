@@ -142,12 +142,14 @@ public:
 
 class Camera
 {
-    public:
 
+    public:
     /*Variables for moving the camera*/
     int PanX = 0;
     int PanY = 0;
-    int CamMovement = 5;
+    int CamMovement = 10;
+    int xPix = 0;
+    int yPix = 0;
 
     /*Function that takes the variables and moves the camera */
     void CameraPan();
@@ -174,9 +176,12 @@ int main()
         {
             LCD.Write("Screen touched");
         }
-        LCD.Update();
-        /*Camerapan if player pressed wasd or arrowkeys*/
+        
+        /*Camerapan if player pressed wasd or arrowkeys
+        Use cam.xPix or cam.yPix for the sprites*/
         cam.CameraPan();
+
+        LCD.Update();
         /* Process player movement */
     }
 }
@@ -192,18 +197,22 @@ void Camera::CameraPan()
     if(MovementKey == 'w' || MovementKey == 'W')
     {
         PanY = PanY - CamMovement;
+        yPix = PanY;
     }
     else if (MovementKey == 's' || MovementKey == 'S')
     {
         PanY = PanY + CamMovement;
+        yPix = PanY;
     }
     else if (MovementKey == 'a' || MovementKey == 'A')
     {
         PanX = PanX - CamMovement;
+        xPix = PanX;
     }
     else if (MovementKey == 'd' || MovementKey == 'D')
     {
         PanX = PanX + CamMovement;
+        xPix = PanX;
     }
 }
 
