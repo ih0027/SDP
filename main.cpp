@@ -195,11 +195,11 @@ class ItemRenderer
 {
 private:
     // The number of item types that exist
-    static const int numItems = 5;
+    static const int numItems = 0;
     // An array of images that contains the image for each item
     FEHImage *images[numItems]; // TODO update based on final number of items
     // A string that has the name of each item
-    string items[numItems] = {"recycling", "", "", "", ""};
+    string items[numItems] = {};
     // The dimensions of an item
     int width = 10, height = 10;
 
