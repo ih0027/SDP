@@ -20,6 +20,8 @@
 #define FPS 60.0
 /** The number of second that must pass between simultaneous presses of a button */
 #define BUTTON_DEBOUNCE 0.1
+/* The number of pixels in a grid space */
+#define GRID_SIZE 10
 
 /* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
 
@@ -181,6 +183,43 @@ public:
     ConveyorBelt()
     {
         im.load(images, {""});
+    }
+};
+
+/**
+ * @brief Stuff
+ *
+ */
+class ItemRenderer
+{
+private:
+    static const int numItems = 5;
+    FEHImage *images[numItems]; // TODO update based on final number of items
+    string items[numItems] = {"recycling", "", "", "", ""};
+    int width=10, height=10;
+
+public:
+    ItemRenderer()
+    {
+        // Loads all images into images array
+        for (int i = 0; i < numItems; i++)
+        {
+            images[i] = im.get(items[i]);
+        }
+    }
+    void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely)
+    {
+        /* Convert grid coordinates to pixel coordinates */
+        int renderx = (gridx - camGridx) * GRID_SIZE +subgridx - camPixelx;
+        int rendery = (gridy - camGridy) * GRID_SIZE +subgridy - camPixely;
+        int w = width * GRID_SIZE;
+        int h = height * GRID_SIZE;
+        /* Don't render if fully off screen */
+        if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
+        {
+            /* Push the current image to the frame buffer */
+            (*images[id]).Draw(renderx, rendery);
+        }
     }
 };
 
@@ -503,10 +542,10 @@ void Sprite::move(int x, int y)
 void Sprite::render(int x, int y, int xPix, int yPix)
 {
     /* Convert grid coordinates to pixel coordinates */
-    int renderx = (hitbox.pose.x - x) * 10 - xPix;
-    int rendery = (hitbox.pose.y - y) * 10 - yPix;
-    int w = hitbox.width * 10;
-    int h = hitbox.height * 10;
+    int renderx = (hitbox.pose.x - x) * GRID_SIZE - xPix;
+    int rendery = (hitbox.pose.y - y) * GRID_SIZE - yPix;
+    int w = hitbox.width * GRID_SIZE;
+    int h = hitbox.height * GRID_SIZE;
     /* Don't render if fully off screen */
     if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
     {
