@@ -684,7 +684,6 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
     if(borderColor != 0xabcfff){
         this->borderColor = borderColor;
     } else {
-        cout << "Potato";
         this-> borderColor = buttonColor;
     }
 }
