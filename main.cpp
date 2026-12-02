@@ -368,6 +368,7 @@ int main()
  * @param x finds the x position
  * @param imageheight counts how many pixels the image will start at the top, origanil cord to draw
  * @param FEHImage imports the image that will be falling 
+ * @param Ystart brings it back to the top of the Y 0
  * @author Brady Parker
  * */
 Imagefall::Imagefall(int x, int imageHeight, FEHImage *img, float Ystart)
