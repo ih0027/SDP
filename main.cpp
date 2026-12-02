@@ -39,6 +39,7 @@ int OBJECTSCOMP = 0;
 int MATERIALRCLD = 0;
 /**time when started the game again */
 float TIMESINCE;
+float sessionStart = 0;
 
 /* Debug variables */
 FPSLog fps;
@@ -334,11 +335,10 @@ public:
     void acceleration(float time_change);
     Imagefall(int x, int imageHeight, FEHImage *img, float yStart);
 };
+float totalPlaytime();
+void LoadStats();
+void SaveStats();
 
-void SaveWorld();
-void LoadWorld();
-void Playtime();
-void timesince();
 
 /* Main program */
 int main()
@@ -352,7 +352,8 @@ int main()
     Sprite *right = new EmptySprite();
     Camera cam;
 
-    timesince();
+   LoadStats();
+   sessionStart = TimeNow();
 
     LCD.SetBackgroundColor(GREEN);
 
@@ -439,6 +440,12 @@ int main()
         // TODO Process player input for placing items and for pause menu
 
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
+        float lastSave = 0;
+        if(TimeNow()-lastSave > 10)
+        {
+            SaveStats();
+            lastSave = TimeNow();
+        }
         updateScreen();
         endFrame();
     }
@@ -446,53 +453,26 @@ int main()
 
 /* Function definitions */
 
-void SaveWorld()
+float totalPlatytime()
+{
+    return TIMEPLAYED + (TimeNow()- sessionStart);
+}
+
+void LoadStats()
+{
+    FILE *savefile;
+    savefile = fopen("REFACTORYSAVE", "r");
+    fscanf(savefile, "%f %i % i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
+    fclose(savefile);
+
+}
+
+void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    if(savefile == NULL)
-    {
-        printf("File for save could not open\n");
-        LCD.SetFontScale(2);
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt("THE FILE DID NOT SAVE. DO NOT QUIT", 320, 240);
-        LCD.SetFontScale(1);
-    }
-    fprintf(savefile, "%f", TIMEPLAYED);
-    fprintf(savefile, "%i", OBJECTSCOMP);
-    fprintf(savefile, "%i", MATERIALRCLD);
+    fprintf(savefile,"%f %i %i", totalPlatytime(), OBJECTSCOMP, MATERIALRCLD);
     fclose(savefile);
-}
-void LoadWorld()
-{
-    FILE *savefile;
-    savefile = fopen("REFACTORYSAVE", "r");
-    if(savefile == NULL)
-    {
-        printf("File for load could not open\n");
-        LCD.SetFontScale(2);
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt("THE FILE DID NOT LOAD. ERROR", 320, 240);
-        LCD.SetFontScale(1);
-    }
-    fscanf(savefile,"%f,%i,%i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
-    fclose(savefile);
-}
-void Playtime()
-{
-    FILE *savefile;
-    savefile = fopen("REFACTORYSAVE", "r");
-    fscanf(savefile, "%f", &TIMEPLAYED);
-    TIMEPLAYED = TIMEPLAYED + TIMESINCE;
-    fclose(savefile);
-}
-void timesince()
-{
-    float Starttime = 0;
-    float Endtime = 0;
-    Starttime = TimeNow();
-    Endtime = TimeNow();
-    TIMESINCE = ((Endtime - Starttime) * (60));
 }
 /**
  * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
@@ -1063,9 +1043,6 @@ int menu()
             {
                 // Select between load game and new game
                 updateScreen();
-                    Playtime();
-                    SaveWorld();
-                    LoadWorld();
                 bool canPress = false;
                 while (true)
                 {
@@ -1108,7 +1085,7 @@ int menu()
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 75);
             LCD.Write("Playtime: ");
-            LCD.Write(TIMEPLAYED); // TODO Replace with real playtime
+            LCD.Write(totalPlatytime() / 60); // TODO Replace with real playtime
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
