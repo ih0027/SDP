@@ -186,6 +186,21 @@ public:
     }
 };
 
+
+class Test : public Sprite{  //TODO remove 
+    public:
+        Test(int x, int y){
+            hitbox.pose.x = x;
+            hitbox.pose.y = y;
+            hitbox.width = 1;
+            hitbox.height = 1;
+            images[0] = im.get("test.png");
+            imageIndex = 0;
+        } 
+
+        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+};
+
 /**
  * @brief A class to be used for rendering items
  * @author Isaac Hershhorn
@@ -324,6 +339,8 @@ int main()
     Sprite *right = new EmptySprite();
     Camera cam;
 
+    LCD.SetBackgroundColor(GREEN);
+
     /* Menu selection and loading/initialization */
     updateScreen();
     switch (menu())
@@ -347,6 +364,11 @@ int main()
         return 1;
     }
     /* Main game loop */
+    world[0][0] = new Test(0,0);
+    world[25][25] = new Test(25,25);
+    world[50][50] = new Test(50,50);
+    world[75][75] = new Test(75,75);
+    world[99][99] = new Test(99,99);
     fps.clear();
     Sprite *offmap = new EmptySprite();
 
@@ -393,7 +415,7 @@ int main()
                 }
                 // Update and render all sprites
                 world[x][y]->update(above, below, left, right);
-                // world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+                world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             }
         }
 
@@ -460,48 +482,43 @@ void Camera::CameraPan()
     /*Takes the key input of a capital of lower case and moves the screen that way*/
     if (Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
+        yPix = yPix + (PanY * GRID_SIZE);
         yPix -= CamMovement;
-        /* Check if movement should overflow from pixel level to grid level */
-        while(yPix<0){
-            yPix+=GRID_SIZE;
-            PanY --;
-        }
         /* Make sure the camera can't pan off the screen */
-        if (PanY<0){
-            PanY=0;
-        }
+        yPix = max(0, yPix);
+        /* Convert to pixel and grid level movement */
+        PanY = yPix / GRID_SIZE;
+        yPix = yPix % GRID_SIZE; 
     }
-    else if (Keyboard.areAnyPressed({KEY_S, KEY_DOWN}))
+    if (Keyboard.areAnyPressed({KEY_S, KEY_DOWN}))
     {
         yPix += CamMovement;
         /* Prevent moving offscreen */
-        yPix += min(0, (GRID_Y * GRID_SIZE) - (yPix + (GRID_SIZE * PanY)));
+        yPix += min(0, (GRID_Y * GRID_SIZE) - (yPix + (GRID_SIZE * PanY)) - LCD_HEIGHT);
         /* Check for movement overflowing from pixel level to grid level */
-        PanX += yPix/GRID_SIZE;
+        PanY += yPix/GRID_SIZE;
         yPix = yPix % GRID_SIZE;
     }
-    else if (Keyboard.areAnyPressed({KEY_A, KEY_LEFT}))
+    if (Keyboard.areAnyPressed({KEY_A, KEY_LEFT}))
     {
+        xPix = xPix + (PanX * GRID_SIZE);
         xPix -= CamMovement;
-        /* Check if movement should overflow from pixel level to grid level */
-        while(xPix<0){
-            xPix+=GRID_SIZE;
-            PanX --;
-        }
         /* Make sure the camera can't pan off the screen */
-        if (PanX<0){
-            PanX=0;
-        }
+        xPix = max(0, xPix);
+        /* Convert to pixel and grid level movement */
+        PanX = xPix / GRID_SIZE;
+        xPix = xPix % GRID_SIZE; 
     }
-    else if (Keyboard.areAnyPressed({KEY_D, KEY_RIGHT}))
+    if (Keyboard.areAnyPressed({KEY_D, KEY_RIGHT}))
     {
         xPix += CamMovement;
         /* Prevent moving offscreen */
-        xPix += min(0, (GRID_X * GRID_SIZE) - (xPix + (GRID_SIZE * PanX)));
+        xPix += min(0, (GRID_X * GRID_SIZE) - (xPix + (GRID_SIZE * PanX)) - LCD_WIDTH);
         /* Check for movement overflowing from pixel level to grid level */
         PanX += xPix/GRID_SIZE;
         xPix = xPix % GRID_SIZE;
     }
+    cout << PanX <<", " << PanY << endl;
 }
 
 /* Sprite function definitions */
