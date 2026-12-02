@@ -823,13 +823,9 @@ void startFrame()
 void endFrame()
 {
     float t = (1.0 / FPS) - (TimeNow() - lastTime);
-    if (t < 0)
+    if (t > 0)
     {
-        customSleep(1.0 / FPS);
-    }
-    else
-    {
-        customSleep((1.0 / FPS) - (TimeNow() - lastTime));
+        customSleep(t);
     }
     fps.end();
 }
@@ -1111,9 +1107,7 @@ int menu()
 void customSleep(unsigned long int ms)
 {
     unsigned long int t = TimeNowMSec();
-    while (TimeNowMSec() - t < ms)
-    {
-    }
+    while (TimeNowMSec() - t < ms){}
 }
 
 /**
