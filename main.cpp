@@ -21,7 +21,7 @@
 /** The number of second that must pass between simultaneous presses of a button */
 #define BUTTON_DEBOUNCE 0.1
 /* The number of pixels in a grid space */
-#define GRID_SIZE 10
+#define GRID_SIZE 20
 
 /* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
 
@@ -460,23 +460,47 @@ void Camera::CameraPan()
     /*Takes the key input of a capital of lower case and moves the screen that way*/
     if (Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
-        PanY = PanY - CamMovement;
-        yPix = PanY;
+        yPix -= CamMovement;
+        /* Check if movement should overflow from pixel level to grid level */
+        while(yPix<0){
+            yPix+=GRID_SIZE;
+            PanY --;
+        }
+        /* Make sure the camera can't pan off the screen */
+        if (PanY<0){
+            PanY=0;
+        }
     }
     else if (Keyboard.areAnyPressed({KEY_S, KEY_DOWN}))
     {
-        PanY = PanY + CamMovement;
-        yPix = PanY;
+        yPix += CamMovement;
+        /* Prevent moving offscreen */
+        yPix += min(0, (GRID_Y * GRID_SIZE) - (yPix + (GRID_SIZE * PanY)));
+        /* Check for movement overflowing from pixel level to grid level */
+        PanX += yPix/GRID_SIZE;
+        yPix = yPix % GRID_SIZE;
     }
     else if (Keyboard.areAnyPressed({KEY_A, KEY_LEFT}))
     {
-        PanX = PanX - CamMovement;
-        xPix = PanX;
+        xPix -= CamMovement;
+        /* Check if movement should overflow from pixel level to grid level */
+        while(xPix<0){
+            xPix+=GRID_SIZE;
+            PanX --;
+        }
+        /* Make sure the camera can't pan off the screen */
+        if (PanX<0){
+            PanX=0;
+        }
     }
     else if (Keyboard.areAnyPressed({KEY_D, KEY_RIGHT}))
     {
-        PanX = PanX + CamMovement;
-        xPix = PanX;
+        xPix += CamMovement;
+        /* Prevent moving offscreen */
+        xPix += min(0, (GRID_X * GRID_SIZE) - (xPix + (GRID_SIZE * PanX)));
+        /* Check for movement overflowing from pixel level to grid level */
+        PanX += xPix/GRID_SIZE;
+        xPix = xPix % GRID_SIZE;
     }
 }
 
