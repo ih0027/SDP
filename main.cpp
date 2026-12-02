@@ -7,6 +7,9 @@
 #include <string>
 #include <vector>
 
+//TODO Remove this
+#include <utils.cpp>
+
 /* Define constants */
 /** @brief The maximum number of images that a sprite can store */
 #define SPRITE_MAX_IMAGES 10
@@ -23,6 +26,9 @@ float lastTime;
 int mouseX, mouseY;
 /** Stores whether the screen is currently touched */
 bool screenTouched;
+
+/* Debug variables */
+FPSLog fps;
 
 using namespace std;
 
@@ -70,7 +76,7 @@ public:
 
     void move(int x, int y);
 
-    void render(int x, int y, int xPix, int yPix);
+    virtual void render(int x, int y, int xPix, int yPix);
 
     /**
      * @brief A base template to allow all sprite based objects to have an update method
@@ -138,7 +144,6 @@ public:
         hitbox.pose.x = 0;
         hitbox.pose.y = 0;
         imageIndex = 0;
-        im.load(images, {"empty.png"});
     }
 
     /**
@@ -151,6 +156,14 @@ public:
      * Written to allow empty sprites to have their .update() function called without extra processing
      */
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+
+    /**
+     * @brief Renders the empty sprite by doing nothing
+     * @param all Parameters for compatibility with base method
+     * @author Isaac Hershhorn
+     * Written to allow empty sprites to not render, improving performace
+     */
+    void render(int x, int y, int xPix, int yPix){}
 };
 
 /**
@@ -216,6 +229,8 @@ void startFrame();
 void endFrame();
 void updateScreen();
 int menu();
+void customSleep(int ms);
+void customSleep(double sec);
 
 /* Main program */
 int main()
@@ -228,24 +243,37 @@ int main()
     Sprite *left = new EmptySprite();
     Sprite *right = new EmptySprite();
 
-    int cameraX = 0, cameraY = 0, cameraXPixel = 0, cameraYPixel = 0;
+    Camera cam;
 
     /* Menu selection and loading/initialization */
     updateScreen();
     switch (menu())
     {
     case 0:
-        // TODO add new game code
+        // TODO add new game code for randomized nodes 
+        /* Fill the world with empty sprites */
+        for(int y=0; y<GRID_Y;y++){
+            for(int x=0; x< GRID_X; x++){
+                EmptySprite(x,y,world);
+            }
+        }
         break;
     case 1:
-        // TODO add load game code
+        //TODO add load game code 
         break;
     default:
         cerr << "Invalid selection on game loading";
         return 1;
     }
     /* Main game loop */
+    fps.clear();
     Sprite *offmap = new EmptySprite();
+    // while(true){
+    //     startFrame();
+    //     LCD.WriteAt(fps.get(),0,0);
+    //     updateScreen();
+    //     endFrame();
+    // }
     while (true)
     {
         startFrame();
@@ -287,13 +315,18 @@ int main()
                 {
                     right = world[x + 1][y];
                 }
+                // Update and render all sprites
                 world[x][y]->update(above, below, left, right);
-                world[x][y]->render(cameraX, cameraY, cameraXPixel, cameraYPixel);
+                //world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             }
         }
 
-        // TODO Process player input
+        /* Process player input */
+        cam.CameraPan();
+        // TODO Process player input for placing items and for pause menu
 
+        LCD.WriteAt(fps.get(),0,0);
+        cout << fps.get() << endl;
         updateScreen();
         endFrame();
     }
@@ -307,7 +340,7 @@ int main()
  */
 void Camera::CameraPan()
 {
-
+    //TODO Add checking for moving camera off screen and adjust movement logic 
     /*Takes the key input of a capital of lower case and moves the screen that way*/
     if (Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
@@ -497,7 +530,6 @@ void ImageManager::load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> image
  */
 EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y])
 {
-    im.load(images, {""}); // TODO add empty image sprite
     imageIndex = 0;
     hitbox.width = 1;
     hitbox.height = 1;
@@ -608,6 +640,7 @@ void Button::setDimensions(int width, int height)
 void startFrame()
 {
     lastTime = TimeNow();
+    fps.start();
 }
 
 /**
@@ -617,7 +650,13 @@ void startFrame()
  */
 void endFrame()
 {
-    Sleep((1 / FPS) - (lastTime - TimeNow()));
+    float t = (1.0 / FPS) - (TimeNow() - lastTime);
+    if(t<0){
+        customSleep(1.0/FPS);
+    } else {
+        customSleep((1.0 / FPS) - (TimeNow() - lastTime));
+    }
+    fps.end();
 }
 
 /**
@@ -737,4 +776,25 @@ int menu()
         endFrame();
         updateScreen();
     }
+}
+
+/**
+ * @brief A custom sleep command with higher accuracy that won't call LCD.update() on every cycle
+ * @param ms Number of ms to sleep for
+ * @author Isaac Hershhorn
+ * Written to allow for sleeping with more accuracy and sleeping without calling LCD.update()
+ */
+void customSleep(unsigned long int ms){
+    unsigned long int t = TimeNowMSec();
+    while(TimeNowMSec()-t<ms){}
+}
+
+/**
+ * @brief A custom sleep command with higher accuracy that won't call LCD.update() on every cycle
+ * @param sec Number of sec to sleep for
+ * @author Isaac Hershhorn
+ * Written to allow for sleeping with more accuracy and sleeping without calling LCD.update()
+ */
+void customSleep(double sec){
+    customSleep((unsigned long int)(sec*1000));
 }
