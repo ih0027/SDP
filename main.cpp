@@ -2,6 +2,7 @@
 #include "FEHImages.h"
 #include "FEHUtility.h"
 #include "FEHKeyboard.h"
+#include "FEHRandom.h"
 #include <unordered_map>
 #include <string.h>
 #include <string>
@@ -218,7 +219,7 @@ private:
     // Stores whether the button is filled in
     bool fill;
     // Stores the last time of the last time the button was pressed for debounce
-    float lastPressedTime=0;
+    float lastPressedTime = 0;
     // Stores whether the utton should have debounce
     bool doDebounce;
 
@@ -238,6 +239,29 @@ int menu();
 void customSleep(unsigned long int ms);
 void customSleep(double sec);
 
+/**
+ * @brief class for movement of images with acceleration
+ * @author Brady Parker
+ */
+class Imagefall
+{
+private:
+    // floats the varaibles for the change in location in the functions
+    float falling_location = 0;
+    float falling_velocity = 0;
+    float falling_acceleration = 50;
+    int xPos;
+    int height;
+    FEHImage *image;
+
+public:
+    // function to render the spot of the object falling
+    void falling();
+    // Function to add the acceleration
+    void acceleration(float time_change);
+    Imagefall(int x, int imageHeight, FEHImage *img);
+};
+
 /* Main program */
 int main()
 {
@@ -248,7 +272,6 @@ int main()
     Sprite *below = new EmptySprite();
     Sprite *left = new EmptySprite();
     Sprite *right = new EmptySprite();
-
     Camera cam;
 
     /* Menu selection and loading/initialization */
@@ -340,6 +363,32 @@ int main()
 }
 
 /* Function definitions */
+/**
+ * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
+ * @param
+ * @author Brady Parker
+ * */
+Imagefall::Imagefall(int x, int imageHeight, FEHImage *img)
+{
+    xPos = x;
+    height = imageHeight;
+    image = img;
+}
+void Imagefall::acceleration(float time_change)
+{
+    falling_velocity = falling_velocity + falling_acceleration * time_change;
+    falling_location = falling_location + falling_velocity * time_change;
+
+    if (falling_location > LCD_HEIGHT - height)
+    {
+        falling_location = LCD_HEIGHT - height;
+        falling_velocity = 0;
+    }
+}
+void Imagefall::falling()
+{
+    image->Draw(xPos, falling_location);
+}
 
 /**
  * @brief function in camera class that implements wasd and arrowkeys to move the gridpoint in the upper left
@@ -699,12 +748,84 @@ int menu()
 {
     // Tracks the state of the menu
     char state = 'm';
-        /**
-     * @brief Uploads new image into the background of the menu 
-     * @author Brady Parker 
+    /**
+     * @brief Uploads new image into the background of the menu
+     * @author Brady Parker
      * stock images
      */
     FEHImage *background = im.get("DESERT.png");
+    FEHImage *bottle = im.get("BOTTLEIMG.png");
+    int x;
+    
+    for(int i = 0 ; i < 1; i++)
+    {
+        x = Random.RandInt();
+        while(x < 20 || x > 300)
+        {
+            x = Random.RandInt();
+        }
+    }
+    int y;
+    for(int i = 0 ; i < 1; i++)
+    {
+        y = Random.RandInt();
+        while(y < 20 || y > 300)
+        {
+            y = Random.RandInt();
+        }
+        
+    }
+    int w;
+    for(int i = 0 ; i < 1; i++)
+    {
+        w = Random.RandInt();
+        while(w < 20 || w > 300)
+        {
+            w = Random.RandInt();
+        }
+        
+    }
+    int z;
+    for(int i = 0 ; i < 1; i++)
+    {
+        z = Random.RandInt();
+        while(z < 20 || z > 300)
+        {
+            z = Random.RandInt();
+        }
+        
+    }
+    int p;
+    for(int i = 0 ; i < 1; i++)
+    {
+        p = Random.RandInt();
+        while(p < 20 || p > 300)
+        {
+            p = Random.RandInt();
+        }
+        
+    }
+    int m;
+    for(int i = 0 ; i < 1; i++)
+    {
+        m = Random.RandInt();
+        while(m < 20 || m > 300)
+        {
+            m = Random.RandInt();
+        }
+        
+    }
+    Imagefall drop1(x, 20, bottle);
+    Imagefall drop2(y, 20, bottle);
+    Imagefall drop3(80, 20, bottle);
+    Imagefall drop4(w, 20, bottle);
+    Imagefall drop5(140, 20, bottle);
+    Imagefall drop6(z, 20, bottle);
+    Imagefall drop7(200, 20, bottle);
+    Imagefall drop8(p, 20, bottle);
+    Imagefall drop9(m, 20, bottle);
+    Imagefall drop10(290, 20, bottle);
+    
 
     int width = LCD_WIDTH / 3 + 30;
     Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Play", BLACK, true);
@@ -717,7 +838,28 @@ int menu()
 
     while (true)
     {
-        background-> Draw(0,0);
+        background->Draw(0, 0);
+        drop1.acceleration(1.0 / 60);
+        drop1.falling();
+        drop2.acceleration(1.0 / 60);
+        drop2.falling();
+        drop3.acceleration(1.0 / 60);
+        drop3.falling();
+        drop4.acceleration(1.0 / 60);
+        drop4.falling();
+        drop5.acceleration(1.0 / 60);
+        drop5.falling();
+        drop6.acceleration(1.0 / 60);
+        drop6.falling();
+        drop7.acceleration(1.0 / 60);
+        drop7.falling();
+        drop8.acceleration(1.0 / 60);
+        drop8.falling();
+        drop9.acceleration(1.0 / 60);
+        drop9.falling();
+        drop10.acceleration(1.0 / 60);
+        drop10.falling();
+
         startFrame();
         switch (state)
         {
@@ -726,8 +868,8 @@ int menu()
             /**
              * @brief Extra cosmetics for the background of the mian menu
              * @author Brady Parker
-             * Different font scales and changing all the text to black 
-             * / Text are in khaki boxes that have a border 
+             * Different font scales and changing all the text to black
+             * / Text are in khaki boxes that have a border
              * / update the background to each screen
              */
             LCD.SetFontScale(2);
@@ -759,7 +901,7 @@ int menu()
                     {
                         canPress = true; // Don't calculate presses until mouse is released
                     }
-                    background-> Draw(0,0);
+                    background->Draw(0, 0);
                     updateScreen();
                     load.render();
                     newGame.render();
@@ -790,10 +932,10 @@ int menu()
         case 's':
             // Stats
             LCD.SetFontColor(DARKKHAKI);
-            LCD.ScaleColor(DARKKHAKI,.2f);
-            LCD.FillRectangle(2,2,316,75);
+            LCD.ScaleColor(DARKKHAKI, .2f);
+            LCD.FillRectangle(2, 2, 316, 75);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2,2,316,75);
+            LCD.DrawRectangle(2, 2, 316, 75);
             LCD.Write("Playtime: ");
             LCD.Write(50); // TODO Replace with real playtime
             LCD.Write(" min");
@@ -813,10 +955,10 @@ int menu()
         case 'i':
             // Instructions
             LCD.SetFontColor(DARKKHAKI);
-            LCD.ScaleColor(DARKKHAKI,.2f);
-            LCD.FillRectangle(2,2,316,138);
+            LCD.ScaleColor(DARKKHAKI, .2f);
+            LCD.FillRectangle(2, 2, 316, 138);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2,2,316,138);
+            LCD.DrawRectangle(2, 2, 316, 138);
             LCD.SetFontScale(1);
             LCD.WriteLine("Your goal is process waste into usable products.");
             LCD.WriteLine("Pan the camera with wasd or arrow keys.");
@@ -832,10 +974,10 @@ int menu()
         case 'c':
             // Credits
             LCD.SetFontColor(DARKKHAKI);
-            LCD.ScaleColor(DARKKHAKI,.2f);
-            LCD.FillRectangle(2,2,316,118);
+            LCD.ScaleColor(DARKKHAKI, .2f);
+            LCD.FillRectangle(2, 2, 316, 118);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2,2,316,118);
+            LCD.DrawRectangle(2, 2, 316, 118);
             LCD.WriteLine("A game by");
             LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
             LCD.WriteLine("Images From _____");
