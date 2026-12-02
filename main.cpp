@@ -273,7 +273,7 @@ public:
 /* Declare functions used in the code */
 void startFrame();
 void endFrame();
-void updateScreen();
+void updateScreen(FEHImage* background = NULL);
 int menu();
 void customSleep(unsigned long int ms);
 void customSleep(double sec);
@@ -338,12 +338,7 @@ int main()
     /* Main game loop */
     fps.clear();
     Sprite *offmap = new EmptySprite();
-    // while(true){
-    //     startFrame();
-    //     LCD.WriteAt(fps.get(),0,0);
-    //     updateScreen();
-    //     endFrame();
-    // }
+
     while (true)
     {
         startFrame();
@@ -784,13 +779,17 @@ void endFrame()
 /**
  * @brief Updates the screen and mouse values
  * @author Isaac Hershhorn
+ * @param background An optional static background image to be used 
  * Written to allow the mouse values to be easily gotten
  */
-void updateScreen()
+void updateScreen(FEHImage* background)
 {
     screenTouched = LCD.Touch(&mouseX, &mouseY);
     LCD.WriteLine(""); // Resets the cursor position
     LCD.Clear();
+    if(background != NULL){
+        background->Draw(0,0);
+    }
 }
 
 /**
@@ -966,7 +965,6 @@ int menu()
                         canPress = true; // Don't calculate presses until mouse is released
                     }
                     background->Draw(0, 0);
-                    updateScreen();
                     load.render();
                     newGame.render();
                     updateScreen();
