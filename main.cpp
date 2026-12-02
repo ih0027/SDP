@@ -187,18 +187,24 @@ public:
 };
 
 /**
- * @brief Stuff
- *
+ * @brief A class to be used for rendering items
+ * @author Isaac Hershhorn
+ * Written to allow items to be easily and consistently rendered
  */
 class ItemRenderer
 {
 private:
+    // The number of item types that exist
     static const int numItems = 5;
+    // An array of images that contains the image for each item
     FEHImage *images[numItems]; // TODO update based on final number of items
+    // A string that has the name of each item
     string items[numItems] = {"recycling", "", "", "", ""};
+    // The dimensions of an item
     int width = 10, height = 10;
 
 public:
+    /** TODO add comment */
     ItemRenderer()
     {
         // Loads all images into images array
@@ -207,6 +213,8 @@ public:
             images[i] = im.get(items[i]);
         }
     }
+
+    /** Add comment */
     void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely)
     {
         /* Convert grid coordinates to pixel coordinates */
@@ -222,6 +230,9 @@ public:
         }
     }
 };
+
+/* A static item rendered to be used for all item rendering */
+static ItemRenderer itemRenderer = ItemRenderer();
 
 /**
  * @brief class that represents the camera movement
