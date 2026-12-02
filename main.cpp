@@ -562,7 +562,6 @@ void Camera::CameraPan()
         PanX += xPix/GRID_SIZE;
         xPix = xPix % GRID_SIZE;
     }
-    cout << PanX <<", " << PanY << endl;
 }
 
 /* Sprite function definitions */
