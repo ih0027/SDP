@@ -699,34 +699,55 @@ int menu()
 {
     // Tracks the state of the menu
     char state = 'm';
-    /**
+        /**
      * @brief Uploads new image into the background of the menu 
      * @author Brady Parker 
      * stock images
      */
-    FEHImage *background = im.get("aerial-view-of-dry-land-stones-rocks-texture-landscape-nature-texture-top-down-high-angle-view-photo.png");
-    
+    FEHImage *background = im.get("DESERT.png");
+
     int width = LCD_WIDTH / 3 + 30;
-    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Play", WHITE, true);
-    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Stats", WHITE, true);
-    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "How to play", WHITE, true);
-    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Credits", WHITE, true);
+    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Play", BLACK, true);
+    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Stats", BLACK, true);
+    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "How to play", BLACK, true);
+    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Credits", BLACK, true);
     ;
-    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, RED, "New Game", WHITE, true);
-    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, RED, "Load Game", WHITE, true);
+    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "New Game", BLACK, true);
+    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "Load Game", BLACK, true);
+
     while (true)
     {
-        startFrame();
         background-> Draw(0,0);
+        startFrame();
         switch (state)
         {
         case 'm':
             // Main menu
-            LCD.WriteAt("REFACTORY", 100, 0);
+            /**
+             * @brief Extra cosmetics for the background of the mian menu
+             * @author Brady Parker
+             * Different font scales and changing all the text to black 
+             * / Text are in khaki boxes that have a border 
+             * / update the background to each screen
+             */
+            LCD.SetFontScale(2);
+            LCD.SetFontColor(BLACK);
+            LCD.WriteAt("REFACTORY", 55, 0);
+            LCD.SetFontScale(1.992);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("REFACTORY", 62, 2);
+            LCD.SetFontScale(1);
             play.render();
             stats.render();
             instructions.render();
             credits.render();
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
+            LCD.DrawRectangle(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
+            LCD.DrawRectangle(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
+            LCD.DrawRectangle(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
+            LCD.SetFontColor(WHITE);
+
             if (play.isPressed())
             {
                 // Select between load game and new game
@@ -738,6 +759,8 @@ int menu()
                     {
                         canPress = true; // Don't calculate presses until mouse is released
                     }
+                    background-> Draw(0,0);
+                    updateScreen();
                     load.render();
                     newGame.render();
                     updateScreen();
@@ -766,6 +789,11 @@ int menu()
             break;
         case 's':
             // Stats
+            LCD.SetFontColor(DARKKHAKI);
+            LCD.ScaleColor(DARKKHAKI,.2f);
+            LCD.FillRectangle(2,2,316,75);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(2,2,316,75);
             LCD.Write("Playtime: ");
             LCD.Write(50); // TODO Replace with real playtime
             LCD.Write(" min");
@@ -780,19 +808,34 @@ int menu()
             {
                 state = 'm';
             }
+            LCD.SetFontColor(WHITE);
             break;
         case 'i':
             // Instructions
+            LCD.SetFontColor(DARKKHAKI);
+            LCD.ScaleColor(DARKKHAKI,.2f);
+            LCD.FillRectangle(2,2,316,138);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(2,2,316,138);
+            LCD.SetFontScale(1);
             LCD.WriteLine("Your goal is process waste into usable products.");
             LCD.WriteLine("Pan the camera with wasd or arrow keys.");
             LCD.WriteLine("Use the number keys to select a structure and click to place.");
+            LCD.SetFontColor(WHITE);
+            LCD.SetFontScale(1);
             if (Keyboard.isPressed(KEY_ESCAPE))
             {
                 state = 'm';
             }
+            LCD.SetFontColor(WHITE);
             break;
         case 'c':
             // Credits
+            LCD.SetFontColor(DARKKHAKI);
+            LCD.ScaleColor(DARKKHAKI,.2f);
+            LCD.FillRectangle(2,2,316,118);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(2,2,316,118);
             LCD.WriteLine("A game by");
             LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
             LCD.WriteLine("Images From _____");
@@ -801,6 +844,7 @@ int menu()
             {
                 state = 'm';
             }
+            LCD.SetFontColor(WHITE);
             break;
         }
         endFrame();
