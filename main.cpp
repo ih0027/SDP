@@ -201,19 +201,22 @@ void endFrame();
 void updateScreen();
 int menu();
 
+
 /* Main program */
 int main()
 {
     /* Main Game Loop */
-    LCD.Write("Touch the screen");
-    Button b = Button(1,1,50,30,RED,"Test",WHITE,true);
     updateScreen();
     switch(menu()){
-        case 1: //TODO Switch based on returned value to load or create a new game 
-            LCD.Write("Play Game Here");
-            while(1){
-                LCD.Update();
-            }
+        case 0: 
+            //TODO add new game code
+            break;
+        case 1:
+            //TODO add load game code
+            break;
+        default:
+            cerr << "Invalid selection on game loading";
+            return 1;
     }
 }
 
@@ -542,7 +545,7 @@ void updateScreen(){
 
 /** 
  * @brief Renders the main menu and handles it
- * @returns An integer corresponding to the selected option
+ * @returns An integer corresponding to the selected option, 1 if loading and 0 if new game. 
  * @author Isaac Hershhorn
  * Written to fully contain menu functionality 
  */
@@ -554,6 +557,8 @@ int menu(){
     Button stats = Button(LCD_WIDTH/2 +10,1*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Stats", WHITE, true);
     Button instructions = Button(10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "How to play", WHITE, true);
     Button credits = Button(LCD_WIDTH/2 +10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Credits", WHITE, true);;
+    Button newGame = Button(LCD_WIDTH/4, 10, LCD_WIDTH/2, LCD_HEIGHT/3, RED, "New Game", WHITE, true);
+    Button load = Button(LCD_WIDTH/4, LCD_HEIGHT/2 + 10, LCD_WIDTH/2, LCD_HEIGHT/3, RED, "Load Game", WHITE, true);
     while(true){
         startFrame();
         switch(state){
@@ -566,8 +571,18 @@ int menu(){
                 instructions.render();
                 credits.render();
                 if(play.isPressed()){
+                    // Select between load game and new game 
                     updateScreen();
-                    return 1; //TODO Add selection for new game or load and return 1 for load, 0 for new 
+                    while(true){
+                        load.render();
+                        newGame.render();
+                        updateScreen();
+                        if(load.isPressed()){
+                            return 1;
+                        } else if(newGame.isPressed()){
+                            return 0;
+                        }
+                    }
                 } else if(stats.isPressed()){
                     state = 's';
                 } else if(instructions.isPressed()){
