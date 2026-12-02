@@ -259,7 +259,7 @@ public:
     void falling();
     // Function to add the acceleration
     void acceleration(float time_change);
-    Imagefall(int x, int imageHeight, FEHImage *img);
+    Imagefall(int x, int imageHeight, FEHImage *img, float yStart);
 };
 
 /* Main program */
@@ -365,15 +365,25 @@ int main()
 /* Function definitions */
 /**
  * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
- * @param
+ * @param x finds the x position
+ * @param imageheight counts how many pixels the image will start at the top, origanil cord to draw
+ * @param FEHImage imports the image that will be falling 
  * @author Brady Parker
  * */
-Imagefall::Imagefall(int x, int imageHeight, FEHImage *img)
+Imagefall::Imagefall(int x, int imageHeight, FEHImage *img, float Ystart)
 {
     xPos = x;
     height = imageHeight;
     image = img;
+    falling_location = Ystart;
+
 }
+/**
+ * @brief adds the acceleration with time change to find velocity at point 
+ * @param time_change change in time for frames 
+ * @author Brady Parker
+ * Function allows to find the location and velocity at a certain point
+ */
 void Imagefall::acceleration(float time_change)
 {
     falling_velocity = falling_velocity + falling_acceleration * time_change;
@@ -381,10 +391,15 @@ void Imagefall::acceleration(float time_change)
 
     if (falling_location > LCD_HEIGHT - height)
     {
-        falling_location = LCD_HEIGHT - height;
+        falling_location = 0;
         falling_velocity = 0;
     }
 }
+/**
+ * @brief draws the image based on the falling location and xPos
+ * @author Brady Parker 
+ * Pulls the information from acceleration function to find xPos and falling_location
+ */
 void Imagefall::falling()
 {
     image->Draw(xPos, falling_location);
@@ -756,7 +771,12 @@ int menu()
     FEHImage *background = im.get("DESERT.png");
     FEHImage *bottle = im.get("BOTTLEIMG.png");
     int x;
-    
+    /**
+     * @brief uses the randint and finds a pixel in the screen 
+     * @author Brady Parker 
+     * finds it whithin 300 and 20 bcs bottle size is 20 by 20, then calls the image 
+     * drop for each of the 10, some are randomized and some are not 
+     */
     for(int i = 0 ; i < 1; i++)
     {
         x = Random.RandInt();
@@ -815,16 +835,16 @@ int menu()
         }
         
     }
-    Imagefall drop1(x, 20, bottle);
-    Imagefall drop2(y, 20, bottle);
-    Imagefall drop3(80, 20, bottle);
-    Imagefall drop4(w, 20, bottle);
-    Imagefall drop5(140, 20, bottle);
-    Imagefall drop6(z, 20, bottle);
-    Imagefall drop7(200, 20, bottle);
-    Imagefall drop8(p, 20, bottle);
-    Imagefall drop9(m, 20, bottle);
-    Imagefall drop10(290, 20, bottle);
+    Imagefall drop1(x, 20, bottle, 0);
+    Imagefall drop2(y, 20, bottle, 120);
+    Imagefall drop3(20, 20, bottle, 40);
+    Imagefall drop4(w, 20, bottle, 160);
+    Imagefall drop5(100, 20, bottle, 80);
+    Imagefall drop6(z, 20, bottle, 20);
+    Imagefall drop7(200, 20, bottle, 140);
+    Imagefall drop8(p, 20, bottle, 60);
+    Imagefall drop9(m, 20, bottle, 100);
+    Imagefall drop10(290, 20, bottle, 180);
     
 
     int width = LCD_WIDTH / 3 + 30;
@@ -838,26 +858,30 @@ int menu()
 
     while (true)
     {
+        /**
+         * @brief calls for acceleration falling for each drop 
+         * @author Brady Parker
+         */
         background->Draw(0, 0);
-        drop1.acceleration(1.0 / 60);
+        drop1.acceleration(1.0 / 30);
         drop1.falling();
-        drop2.acceleration(1.0 / 60);
+        drop2.acceleration(1.0 / 30);
         drop2.falling();
-        drop3.acceleration(1.0 / 60);
+        drop3.acceleration(1.0 / 30);
         drop3.falling();
-        drop4.acceleration(1.0 / 60);
+        drop4.acceleration(1.0 / 30);
         drop4.falling();
-        drop5.acceleration(1.0 / 60);
+        drop5.acceleration(1.0 / 30);
         drop5.falling();
-        drop6.acceleration(1.0 / 60);
+        drop6.acceleration(1.0 / 30);
         drop6.falling();
-        drop7.acceleration(1.0 / 60);
+        drop7.acceleration(1.0 / 30);
         drop7.falling();
-        drop8.acceleration(1.0 / 60);
+        drop8.acceleration(1.0 / 30);
         drop8.falling();
-        drop9.acceleration(1.0 / 60);
+        drop9.acceleration(1.0 / 30);
         drop9.falling();
-        drop10.acceleration(1.0 / 60);
+        drop10.acceleration(1.0 / 30);
         drop10.falling();
 
         startFrame();
