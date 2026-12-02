@@ -642,6 +642,13 @@ int menu()
 {
     // Tracks the state of the menu
     char state = 'm';
+    /**
+     * @brief Uploads new image into the background of the menu 
+     * @author Brady Parker 
+     * stock images
+     */
+    FEHImage *background = im.get("aerial-view-of-dry-land-stones-rocks-texture-landscape-nature-texture-top-down-high-angle-view-photo.png");
+    
     int width = LCD_WIDTH / 3 + 30;
     Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Play", WHITE, true);
     Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Stats", WHITE, true);
@@ -653,11 +660,11 @@ int menu()
     while (true)
     {
         startFrame();
+        background-> Draw(0,0);
         switch (state)
         {
         case 'm':
             // Main menu
-            LCD.SetBackgroundColor(GREEN);
             LCD.WriteAt("REFACTORY", 100, 0);
             play.render();
             stats.render();
