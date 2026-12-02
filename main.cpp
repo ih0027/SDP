@@ -82,7 +82,7 @@ public:
 
     /**
      * @brief A base template to allow sprites to check if other sprites are avaiable to recieve an item
-     * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is right.
+     * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is below.
      * @param item The id of the item being passed in
      * @returns A boolean value representing whether the item can be passed to this sprite
      * @author Isaac Hershhorn
@@ -124,7 +124,22 @@ static ImageManager im;
 class EmptySprite : public Sprite
 {
 public:
-    EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X]);
+    EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y]);
+
+    /**
+     * @brief Default constructor for offmap sprites
+     * @author Isaac Hershhorn
+     * Written to allow empty sprites to be created to rempresent offmap locations
+     */
+    EmptySprite()
+    {
+        hitbox.height = 1;
+        hitbox.width = 1;
+        hitbox.pose.x = 0;
+        hitbox.pose.y = 0;
+        imageIndex = 0;
+        im.load(images, {"empty.png"});
+    }
 
     /**
      * @brief Updates the empty sprite by doing nothing
@@ -154,7 +169,7 @@ public:
 };
 
 /**
- * @brief class that represents the camera movement 
+ * @brief class that represents the camera movement
  * @author Brady Parker
  */
 class Camera
@@ -171,28 +186,29 @@ public:
     void CameraPan();
 };
 
-
 /**
- * @brief Class to create buttons for menus 
+ * @brief Class to create buttons for menus
  * @author Isaac Hershhorn
- * Written to allow buttons to be easily created and used 
+ * Written to allow buttons to be easily created and used
  */
-class Button{
-    private:
-        // The color of the button and the text
-        unsigned int buttonColor, textColor;
-        // The text for the button to display 
-        char text[40];
-        // Parameters that store button position and dimensions 
-        int x,y,width,height;
-        // Stores whether the button is filled in 
-        bool fill; 
-    public: 
-        Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill);
-        bool isPressed(bool refresh=false);
-        void render();
-        void setPosition(int x, int y);
-        void setDimensions(int width, int height);
+class Button
+{
+private:
+    // The color of the button and the text
+    unsigned int buttonColor, textColor;
+    // The text for the button to display
+    char text[40];
+    // Parameters that store button position and dimensions
+    int x, y, width, height;
+    // Stores whether the button is filled in
+    bool fill;
+
+public:
+    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill);
+    bool isPressed(bool refresh = false);
+    void render();
+    void setPosition(int x, int y);
+    void setDimensions(int width, int height);
 };
 
 /* Declare functions used in the code */
@@ -204,23 +220,89 @@ int menu();
 /* Main program */
 int main()
 {
-    /* Main Game Loop */
-    LCD.Write("Touch the screen");
-    Button b = Button(1,1,50,30,RED,"Test",WHITE,true);
+    /* Define variables */
+    Sprite *world[GRID_X][GRID_Y];
+    /* Variables to store the neighbors of a processed object */
+    Sprite *above = new EmptySprite();
+    Sprite *below = new EmptySprite();
+    Sprite *left = new EmptySprite();
+    Sprite *right = new EmptySprite();
+
+    int cameraX = 0, cameraY = 0, cameraXPixel = 0, cameraYPixel = 0;
+
+    /* Menu selection and loading/initialization */
     updateScreen();
-    switch(menu()){
-        case 1: //TODO Switch based on returned value to load or create a new game 
-            LCD.Write("Play Game Here");
-            while(1){
-                LCD.Update();
+    switch (menu())
+    {
+    case 0:
+        // TODO add new game code
+        break;
+    case 1:
+        // TODO add load game code
+        break;
+    default:
+        cerr << "Invalid selection on game loading";
+        return 1;
+    }
+    /* Main game loop */
+    Sprite *offmap = new EmptySprite();
+    while (true)
+    {
+        startFrame();
+        /* Process all updates from the world */
+        for (int y = 0; y < GRID_Y; y++)
+        {
+            for (int x = 0; x < GRID_X; x++)
+            {
+                /* Check if the sprite is on the edge, if so pass the offmap empty sprite as adjacent instead of the normal adjacent sprite */
+                if (y == 0)
+                {
+                    above = offmap;
+                }
+                else
+                {
+                    above = world[x][y - 1];
+                }
+                if (y == GRID_Y - 1)
+                {
+                    below = offmap;
+                }
+                else
+                {
+                    below = world[x][y + 1];
+                }
+                if (x == 0)
+                {
+                    left = offmap;
+                }
+                else
+                {
+                    left = world[x - 1][y];
+                }
+                if (x == GRID_X - 1)
+                {
+                    right = offmap;
+                }
+                else
+                {
+                    right = world[x + 1][y];
+                }
+                world[x][y]->update(above, below, left, right);
+                world[x][y]->render(cameraX, cameraY, cameraXPixel, cameraYPixel);
             }
+        }
+
+        // TODO Process player input
+
+        updateScreen();
+        endFrame();
     }
 }
 
 /* Function definitions */
 
 /**
- * @brief function in camera class that implements wasd and arrowkeys to move the gridpoint in the upper left 
+ * @brief function in camera class that implements wasd and arrowkeys to move the gridpoint in the upper left
  * @author Brady Parker
  */
 void Camera::CameraPan()
@@ -413,7 +495,7 @@ void ImageManager::load(FEHImage *array[SPRITE_MAX_IMAGES], vector<string> image
  * Written to allow empty sprites to be easily created and added to world array
  * Written referencing https://www.geeksforgeeks.org/cpp/this-pointer-in-c/
  */
-EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X])
+EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y])
 {
     im.load(images, {""}); // TODO add empty image sprite
     imageIndex = 0;
@@ -426,23 +508,24 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_Y][GRID_X])
 /* Button function definitions */
 /**
  * @brief Creates a button
- * @param x The x pixel position of the button 
+ * @param x The x pixel position of the button
  * @param y The y pixel position of the button
  * @param width The width in pixels of the button
  * @param height The height in pixels of the button
  * @param buttonColor The color of the button
- * @param text The text contents of the button 
+ * @param text The text contents of the button
  * @param textColor The color of the text
  * @param fill Whether to fill the button in when rendering
  * @return A new button
  * @author Isaac Hershhorn
- * Written to allow buttons to be easily created 
+ * Written to allow buttons to be easily created
  */
-Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill){
+Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill)
+{
     this->x = x;
     this->y = y;
     this->width = width;
-    this->height = height; 
+    this->height = height;
     this->buttonColor = buttonColor;
     strcpy(this->text, text);
     this->textColor = textColor;
@@ -456,13 +539,17 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
  * @author Isaac Hershhorn
  * Written to allow buttons to easily check if they are clicked
  */
-bool Button::isPressed(bool refresh){
-    // Update the screen if requested 
-    if(refresh){
+bool Button::isPressed(bool refresh)
+{
+    // Update the screen if requested
+    if (refresh)
+    {
         screenTouched = LCD.Touch(&mouseX, &mouseY);
     }
-    if(screenTouched){
-        if(mouseX > x && mouseX < x+width && mouseY > y && mouseY < y+height){
+    if (screenTouched)
+    {
+        if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height)
+        {
             return true;
         }
     }
@@ -474,14 +561,16 @@ bool Button::isPressed(bool refresh){
  * @author Isaac Hershhorn
  * Written to allow buttons to be easily rendered
  */
-void Button::render(){
+void Button::render()
+{
     LCD.SetFontColor(buttonColor);
-    LCD.DrawRectangle(x,y,width,height);
-    if(fill){
-        LCD.FillRectangle(x,y,width,height);
+    LCD.DrawRectangle(x, y, width, height);
+    if (fill)
+    {
+        LCD.FillRectangle(x, y, width, height);
     }
     LCD.SetFontColor(textColor);
-    LCD.WriteAt(text, x, y);   
+    LCD.WriteAt(text, x, y);
 }
 
 /**
@@ -491,26 +580,28 @@ void Button::render(){
  * @author Isaac Hershhorn
  * Written to allow the position of buttons to be easily set
  */
-void Button::setPosition(int x, int y){
+void Button::setPosition(int x, int y)
+{
     this->x = x;
     this->y = y;
 }
 
 /**
  * @brief Sets the width and height of the button
- * @param width The new width of the button 
+ * @param width The new width of the button
  * @param height The new height of the button
  * @author Isaac Hershhorn
- * Written to allow the dimensions of buttons to be easily set 
+ * Written to allow the dimensions of buttons to be easily set
  */
-void Button::setDimensions(int width, int height){
-    this-> width = width;
+void Button::setDimensions(int width, int height)
+{
+    this->width = width;
     this->height = height;
 }
 
 /* Other function definitions */
 /**
- * @brief Starts a frame. Should always be run at the beginning of a frame before any processing. 
+ * @brief Starts a frame. Should always be run at the beginning of a frame before any processing.
  * @author Isaac Hershhorn
  * Written to allow a frame to be easily and consistently started.
  */
@@ -519,10 +610,10 @@ void startFrame()
     lastTime = TimeNow();
 }
 
-/** 
- * @brief Sleeps for a certain amount of time to allow a consistent fps to be mantained. Should be run after all processing for a frame is done. 
+/**
+ * @brief Sleeps for a certain amount of time to allow a consistent fps to be mantained. Should be run after all processing for a frame is done.
  * @author Isaac Hershhorn
- * Written to allow frames to be easily and consistently ended while mantaining a constant fps 
+ * Written to allow frames to be easily and consistently ended while mantaining a constant fps
  */
 void endFrame()
 {
@@ -534,83 +625,114 @@ void endFrame()
  * @author Isaac Hershhorn
  * Written to allow the mouse values to be easily gotten
  */
-void updateScreen(){
+void updateScreen()
+{
     screenTouched = LCD.Touch(&mouseX, &mouseY);
     LCD.WriteLine(""); // Resets the cursor position
     LCD.Clear();
 }
 
-/** 
+/**
  * @brief Renders the main menu and handles it
- * @returns An integer corresponding to the selected option
+ * @returns An integer corresponding to the selected option, 1 if loading and 0 if new game.
  * @author Isaac Hershhorn
- * Written to fully contain menu functionality 
+ * Written to fully contain menu functionality
  */
-int menu(){
+int menu()
+{
     // Tracks the state of the menu
     char state = 'm';
-    int width = LCD_WIDTH/3+30;
-    Button play = Button(10,1*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Play", WHITE, true);
-    Button stats = Button(LCD_WIDTH/2 +10,1*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Stats", WHITE, true);
-    Button instructions = Button(10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "How to play", WHITE, true);
-    Button credits = Button(LCD_WIDTH/2 +10,2*LCD_HEIGHT/3,width, LCD_HEIGHT/4, RED, "Credits", WHITE, true);;
-    while(true){
+    int width = LCD_WIDTH / 3 + 30;
+    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Play", WHITE, true);
+    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Stats", WHITE, true);
+    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "How to play", WHITE, true);
+    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, RED, "Credits", WHITE, true);
+    ;
+    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, RED, "New Game", WHITE, true);
+    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, RED, "Load Game", WHITE, true);
+    while (true)
+    {
         startFrame();
-        switch(state){
-            case 'm':
-                // Main menu
-                LCD.SetBackgroundColor(GREEN);
-                LCD.WriteAt("REFACTORY", 100,0);
-                play.render();
-                stats.render();
-                instructions.render();
-                credits.render();
-                if(play.isPressed()){
+        switch (state)
+        {
+        case 'm':
+            // Main menu
+            LCD.SetBackgroundColor(GREEN);
+            LCD.WriteAt("REFACTORY", 100, 0);
+            play.render();
+            stats.render();
+            instructions.render();
+            credits.render();
+            if (play.isPressed())
+            {
+                // Select between load game and new game
+                updateScreen();
+                while (true)
+                {
+                    load.render();
+                    newGame.render();
                     updateScreen();
-                    return 1; //TODO Add selection for new game or load and return 1 for load, 0 for new 
-                } else if(stats.isPressed()){
-                    state = 's';
-                } else if(instructions.isPressed()){
-                    state = 'i';
-                } else if(credits.isPressed()){
-                    state = 'c';
+                    if (load.isPressed())
+                    {
+                        return 1;
+                    }
+                    else if (newGame.isPressed())
+                    {
+                        return 0;
+                    }
                 }
-                break;
-            case 's':
-                // Stats
-                LCD.Write("Playtime: ");
-                LCD.Write(50); //TODO Replace with real playtime
-                LCD.Write(" min");
-                LCD.WriteLine("");
-                LCD.Write("Objectives Completed: ");
-                LCD.Write(0);
-                LCD.WriteLine("");
-                LCD.Write("Material Recycled: ");
-                LCD.Write(4);
-                LCD.Write(" lbs");
-                if(Keyboard.isPressed(KEY_ESCAPE)){
-                    state = 'm';
-                }
-                break;
-            case 'i':
-                // Instructions
-                LCD.WriteLine("Your goal is process waste into usable products.");
-                LCD.WriteLine("Pan the camera with wasd or arrow keys.");
-                LCD.WriteLine("Use the number keys to select a structure and click to place.");
-                if(Keyboard.isPressed(KEY_ESCAPE)){
-                    state = 'm';
-                }
-                break;
-            case 'c':
-                // Credits
-                LCD.WriteLine("A game by");
-                LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
-                LCD.WriteLine("Images From _____");
-                LCD.WriteLine("Code created referencing FEH SPD Simulator Docs");
-                if(Keyboard.isPressed(KEY_ESCAPE)){
-                    state = 'm';
-                }
-                break;
+            }
+            else if (stats.isPressed())
+            {
+                state = 's';
+            }
+            else if (instructions.isPressed())
+            {
+                state = 'i';
+            }
+            else if (credits.isPressed())
+            {
+                state = 'c';
+            }
+            break;
+        case 's':
+            // Stats
+            LCD.Write("Playtime: ");
+            LCD.Write(50); // TODO Replace with real playtime
+            LCD.Write(" min");
+            LCD.WriteLine("");
+            LCD.Write("Objectives Completed: ");
+            LCD.Write(0);
+            LCD.WriteLine("");
+            LCD.Write("Material Recycled: ");
+            LCD.Write(4);
+            LCD.Write(" lbs");
+            if (Keyboard.isPressed(KEY_ESCAPE))
+            {
+                state = 'm';
+            }
+            break;
+        case 'i':
+            // Instructions
+            LCD.WriteLine("Your goal is process waste into usable products.");
+            LCD.WriteLine("Pan the camera with wasd or arrow keys.");
+            LCD.WriteLine("Use the number keys to select a structure and click to place.");
+            if (Keyboard.isPressed(KEY_ESCAPE))
+            {
+                state = 'm';
+            }
+            break;
+        case 'c':
+            // Credits
+            LCD.WriteLine("A game by");
+            LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
+            LCD.WriteLine("Images From _____");
+            LCD.WriteLine("Code created referencing FEH SPD Simulator Docs");
+            if (Keyboard.isPressed(KEY_ESCAPE))
+            {
+                state = 'm';
+            }
+            break;
         }
         endFrame();
         updateScreen();
