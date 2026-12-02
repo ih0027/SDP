@@ -440,6 +440,7 @@ int main()
         // TODO Process player input for placing items and for pause menu
 
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
+        //this updates the time automaticly and writes them to the file every 10 seconds 
         float lastSave = 0;
         if(TimeNow()-lastSave > 10)
         {
@@ -453,11 +454,21 @@ int main()
 
 /* Function definitions */
 
-float totalPlatytime()
+/**
+ * @brief returns the total time played 
+ * @author Brady Parker
+ * Adds the total time played from before and now adds the current time played in game 
+ */
+float totalPlaytime()
 {
     return TIMEPLAYED + (TimeNow()- sessionStart);
 }
 
+/**
+ * @brief opens the file with stats and reads them to the varaiables 
+ * @author Brady Parker
+ * The stats include time, objectives, and materials recycled, it makes these as variables 
+ */
 void LoadStats()
 {
     FILE *savefile;
@@ -467,11 +478,16 @@ void LoadStats()
 
 }
 
+/**
+ * @brief writes the current statices onto a save file 
+ * @author Brady Parker
+ * takes the full time statitistics and updates it back to the save file that canm be read
+ */
 void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    fprintf(savefile,"%f %i %i", totalPlatytime(), OBJECTSCOMP, MATERIALRCLD);
+    fprintf(savefile,"%f %i %i", totalPlaytime(), OBJECTSCOMP, MATERIALRCLD);
     fclose(savefile);
 }
 /**
@@ -518,7 +534,7 @@ void Imagefall::falling()
 
 /**
  * @brief function in camera class that implements wasd and arrowkeys to move the gridpoint in the upper left
- * @author Brady Parker
+ * @author Issac Hershorn
  */
 void Camera::CameraPan()
 {
@@ -1084,7 +1100,8 @@ int menu()
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 75);
             LCD.Write("Playtime: ");
-            LCD.Write(totalPlatytime() / 60); // TODO Replace with real playtime
+            //pulls the total play time for return and divides for 60 for minutes
+            LCD.Write(totalPlaytime() / 60); 
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
