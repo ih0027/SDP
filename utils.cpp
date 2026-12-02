@@ -30,18 +30,22 @@ class RollingAverage{
 class FPSLog{
     private:
         RollingAverage fps;
-        float t;
+        float t, last=0;
     public:
         void start(){
             t = TimeNow();
         };
         void end(){
-            fps.add(1/(TimeNow()-t));
+            last = 1/(TimeNow()-t);
+            fps.add(last);
         };
-        double get(){
+        double getAverage(){
             return fps.get();
         }
         void clear(){
             fps.clear();
+        }
+        double get(){
+            return last;
         }
 };

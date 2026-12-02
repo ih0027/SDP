@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-//TODO Remove this
+// TODO Remove this
 #include <utils.cpp>
 
 /* Define constants */
@@ -17,6 +17,8 @@
 #define GRID_Y 100 // TODO find real values
 /** The number of frames per second the game runs at  */
 #define FPS 60.0
+/** The number of second that must pass between simultaneous presses of a button */
+#define BUTTON_DEBOUNCE 0.1
 
 /* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
 
@@ -163,7 +165,7 @@ public:
      * @author Isaac Hershhorn
      * Written to allow empty sprites to not render, improving performace
      */
-    void render(int x, int y, int xPix, int yPix){}
+    void render(int x, int y, int xPix, int yPix) {}
 };
 
 /**
@@ -215,9 +217,13 @@ private:
     int x, y, width, height;
     // Stores whether the button is filled in
     bool fill;
+    // Stores the last time of the last time the button was pressed for debounce
+    float lastPressedTime=0;
+    // Stores whether the utton should have debounce
+    bool doDebounce;
 
 public:
-    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill);
+    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, bool doDebounce = true);
     bool isPressed(bool refresh = false);
     void render();
     void setPosition(int x, int y);
@@ -229,7 +235,7 @@ void startFrame();
 void endFrame();
 void updateScreen();
 int menu();
-void customSleep(int ms);
+void customSleep(unsigned long int ms);
 void customSleep(double sec);
 
 /* Main program */
@@ -250,16 +256,18 @@ int main()
     switch (menu())
     {
     case 0:
-        // TODO add new game code for randomized nodes 
+        // TODO add new game code for randomized nodes
         /* Fill the world with empty sprites */
-        for(int y=0; y<GRID_Y;y++){
-            for(int x=0; x< GRID_X; x++){
-                EmptySprite(x,y,world);
+        for (int y = 0; y < GRID_Y; y++)
+        {
+            for (int x = 0; x < GRID_X; x++)
+            {
+                EmptySprite(x, y, world);
             }
         }
         break;
     case 1:
-        //TODO add load game code 
+        // TODO add load game code
         break;
     default:
         cerr << "Invalid selection on game loading";
@@ -317,7 +325,7 @@ int main()
                 }
                 // Update and render all sprites
                 world[x][y]->update(above, below, left, right);
-                //world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+                // world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             }
         }
 
@@ -325,8 +333,7 @@ int main()
         cam.CameraPan();
         // TODO Process player input for placing items and for pause menu
 
-        LCD.WriteAt(fps.get(),0,0);
-        cout << fps.get() << endl;
+        LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
         updateScreen();
         endFrame();
     }
@@ -340,7 +347,7 @@ int main()
  */
 void Camera::CameraPan()
 {
-    //TODO Add checking for moving camera off screen and adjust movement logic 
+    // TODO Add checking for moving camera off screen and adjust movement logic
     /*Takes the key input of a capital of lower case and moves the screen that way*/
     if (Keyboard.areAnyPressed({KEY_W, KEY_UP}))
     {
@@ -548,11 +555,12 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y])
  * @param text The text contents of the button
  * @param textColor The color of the text
  * @param fill Whether to fill the button in when rendering
+ * @param doDebounce Whether to have debounce on the button
  * @return A new button
  * @author Isaac Hershhorn
  * Written to allow buttons to be easily created
  */
-Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill)
+Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, bool doDebounce)
 {
     this->x = x;
     this->y = y;
@@ -562,6 +570,7 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
     strcpy(this->text, text);
     this->textColor = textColor;
     this->fill = fill;
+    this->doDebounce = doDebounce;
 }
 
 /**
@@ -578,10 +587,16 @@ bool Button::isPressed(bool refresh)
     {
         screenTouched = LCD.Touch(&mouseX, &mouseY);
     }
+    // Check for debounce
+    if (doDebounce && TimeNow() - lastPressedTime < BUTTON_DEBOUNCE)
+    {
+        return false;
+    }
     if (screenTouched)
     {
         if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height)
         {
+            lastPressedTime = TimeNow();
             return true;
         }
     }
@@ -651,9 +666,12 @@ void startFrame()
 void endFrame()
 {
     float t = (1.0 / FPS) - (TimeNow() - lastTime);
-    if(t<0){
-        customSleep(1.0/FPS);
-    } else {
+    if (t < 0)
+    {
+        customSleep(1.0 / FPS);
+    }
+    else
+    {
         customSleep((1.0 / FPS) - (TimeNow() - lastTime));
     }
     fps.end();
@@ -706,16 +724,21 @@ int menu()
             {
                 // Select between load game and new game
                 updateScreen();
+                bool canPress = false;
                 while (true)
                 {
+                    if (screenTouched == false)
+                    {
+                        canPress = true; // Don't calculate presses until mouse is released
+                    }
                     load.render();
                     newGame.render();
                     updateScreen();
-                    if (load.isPressed())
+                    if (load.isPressed() && canPress)
                     {
                         return 1;
                     }
-                    else if (newGame.isPressed())
+                    else if (newGame.isPressed() && canPress)
                     {
                         return 0;
                     }
@@ -784,9 +807,12 @@ int menu()
  * @author Isaac Hershhorn
  * Written to allow for sleeping with more accuracy and sleeping without calling LCD.update()
  */
-void customSleep(unsigned long int ms){
+void customSleep(unsigned long int ms)
+{
     unsigned long int t = TimeNowMSec();
-    while(TimeNowMSec()-t<ms){}
+    while (TimeNowMSec() - t < ms)
+    {
+    }
 }
 
 /**
@@ -795,6 +821,7 @@ void customSleep(unsigned long int ms){
  * @author Isaac Hershhorn
  * Written to allow for sleeping with more accuracy and sleeping without calling LCD.update()
  */
-void customSleep(double sec){
-    customSleep((unsigned long int)(sec*1000));
+void customSleep(double sec)
+{
+    customSleep((unsigned long int)(sec * 1000));
 }
