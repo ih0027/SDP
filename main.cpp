@@ -31,6 +31,14 @@ float lastTime;
 int mouseX, mouseY;
 /** Stores whether the screen is currently touched */
 bool screenTouched;
+/** TIMEPLAYED variable for the save file */
+float TIMEPLAYED;
+/**Tracks the objectives completed*/
+int OBJECTSCOMP = 0;
+/**Track the materials recycled */
+int MATERIALRCLD = 0;
+/**time when started the game again */
+float TIMESINCE;
 
 /* Debug variables */
 FPSLog fps;
@@ -301,6 +309,11 @@ public:
     Imagefall(int x, int imageHeight, FEHImage *img, float yStart);
 };
 
+void SaveWorld();
+void LoadWorld();
+void Playtime();
+void timesince();
+
 /* Main program */
 int main()
 {
@@ -312,6 +325,9 @@ int main()
     Sprite *left = new EmptySprite();
     Sprite *right = new EmptySprite();
     Camera cam;
+
+    timesince();
+
 
     /* Menu selection and loading/initialization */
     updateScreen();
@@ -397,6 +413,55 @@ int main()
 }
 
 /* Function definitions */
+
+void SaveWorld()
+{
+    FILE *savefile;
+    savefile = fopen("REFACTORYSAVE", "w");
+    if(savefile == NULL)
+    {
+        printf("File for save could not open\n");
+        LCD.SetFontScale(2);
+        LCD.SetFontColor(WHITE);
+        LCD.WriteAt("THE FILE DID NOT SAVE. DO NOT QUIT", 320, 240);
+        LCD.SetFontScale(1);
+    }
+    fprintf(savefile, "%f", TIMEPLAYED);
+    fprintf(savefile, "%i", OBJECTSCOMP);
+    fprintf(savefile, "%i", MATERIALRCLD);
+    fclose(savefile);
+}
+void LoadWorld()
+{
+    FILE *savefile;
+    savefile = fopen("REFACTORYSAVE", "r");
+    if(savefile == NULL)
+    {
+        printf("File for load could not open\n");
+        LCD.SetFontScale(2);
+        LCD.SetFontColor(WHITE);
+        LCD.WriteAt("THE FILE DID NOT LOAD. ERROR", 320, 240);
+        LCD.SetFontScale(1);
+    }
+    fscanf(savefile,"%f,%i,%i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
+    fclose(savefile);
+}
+void Playtime()
+{
+    FILE *savefile;
+    savefile = fopen("REFACTORYSAVE", "r");
+    fscanf(savefile, "%f", &TIMEPLAYED);
+    TIMEPLAYED = TIMEPLAYED + TIMESINCE;
+    fclose(savefile);
+}
+void timesince()
+{
+    float Starttime = 0;
+    float Endtime = 0;
+    Starttime = TimeNow();
+    Endtime = TimeNow();
+    TIMESINCE = ((Endtime - Starttime) * (60));
+}
 /**
  * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
  * @param x finds the x position
@@ -904,25 +969,25 @@ int menu()
          * @author Brady Parker
          */
         background->Draw(0, 0);
-        drop1.acceleration(1.0 / 30);
+        drop1.acceleration(1.0 / FPS);
         drop1.falling();
-        drop2.acceleration(1.0 / 30);
+        drop2.acceleration(1.0 / FPS);
         drop2.falling();
-        drop3.acceleration(1.0 / 30);
+        drop3.acceleration(1.0 / FPS);
         drop3.falling();
-        drop4.acceleration(1.0 / 30);
+        drop4.acceleration(1.0 / FPS);
         drop4.falling();
-        drop5.acceleration(1.0 / 30);
+        drop5.acceleration(1.0 / FPS);
         drop5.falling();
-        drop6.acceleration(1.0 / 30);
+        drop6.acceleration(1.0 / FPS);
         drop6.falling();
-        drop7.acceleration(1.0 / 30);
+        drop7.acceleration(1.0 / FPS);
         drop7.falling();
-        drop8.acceleration(1.0 / 30);
+        drop8.acceleration(1.0 / FPS);
         drop8.falling();
-        drop9.acceleration(1.0 / 30);
+        drop9.acceleration(1.0 / FPS);
         drop9.falling();
-        drop10.acceleration(1.0 / 30);
+        drop10.acceleration(1.0 / FPS);
         drop10.falling();
 
         startFrame();
@@ -952,6 +1017,9 @@ int menu()
             {
                 // Select between load game and new game
                 updateScreen();
+                    Playtime();
+                    SaveWorld();
+                    LoadWorld();
                 bool canPress = false;
                 while (true)
                 {
@@ -994,14 +1062,14 @@ int menu()
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 75);
             LCD.Write("Playtime: ");
-            LCD.Write(50); // TODO Replace with real playtime
+            LCD.Write(TIMEPLAYED); // TODO Replace with real playtime
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
-            LCD.Write(0);
+            LCD.Write(OBJECTSCOMP);
             LCD.WriteLine("");
             LCD.Write("Material Recycled: ");
-            LCD.Write(4);
+            LCD.Write(MATERIALRCLD);
             LCD.Write(" lbs");
             if (Keyboard.isPressed(KEY_ESCAPE))
             {
