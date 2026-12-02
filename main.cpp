@@ -196,7 +196,7 @@ private:
     static const int numItems = 5;
     FEHImage *images[numItems]; // TODO update based on final number of items
     string items[numItems] = {"recycling", "", "", "", ""};
-    int width=10, height=10;
+    int width = 10, height = 10;
 
 public:
     ItemRenderer()
@@ -210,8 +210,8 @@ public:
     void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely)
     {
         /* Convert grid coordinates to pixel coordinates */
-        int renderx = (gridx - camGridx) * GRID_SIZE +subgridx - camPixelx;
-        int rendery = (gridy - camGridy) * GRID_SIZE +subgridy - camPixely;
+        int renderx = (gridx - camGridx) * GRID_SIZE + subgridx - camPixelx;
+        int rendery = (gridy - camGridy) * GRID_SIZE + subgridy - camPixely;
         int w = width * GRID_SIZE;
         int h = height * GRID_SIZE;
         /* Don't render if fully off screen */
@@ -250,7 +250,7 @@ class Button
 {
 private:
     // The color of the button and the text
-    unsigned int buttonColor, textColor;
+    unsigned int buttonColor, textColor, borderColor;
     // The text for the button to display
     char text[40];
     // Parameters that store button position and dimensions
@@ -263,7 +263,7 @@ private:
     bool doDebounce;
 
 public:
-    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, bool doDebounce = true);
+    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor = 0xabcfff, bool doDebounce = true);
     bool isPressed(bool refresh = false);
     void render();
     void setPosition(int x, int y);
@@ -273,7 +273,7 @@ public:
 /* Declare functions used in the code */
 void startFrame();
 void endFrame();
-void updateScreen(FEHImage* background = NULL);
+void updateScreen(FEHImage *background = NULL);
 int menu();
 void customSleep(unsigned long int ms);
 void customSleep(double sec);
@@ -401,7 +401,7 @@ int main()
  * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
  * @param x finds the x position
  * @param imageheight counts how many pixels the image will start at the top, origanil cord to draw
- * @param FEHImage imports the image that will be falling 
+ * @param FEHImage imports the image that will be falling
  * @param Ystart brings it back to the top of the Y 0
  * @author Brady Parker
  * */
@@ -411,11 +411,10 @@ Imagefall::Imagefall(int x, int imageHeight, FEHImage *img, float Ystart)
     height = imageHeight;
     image = img;
     falling_location = Ystart;
-
 }
 /**
- * @brief adds the acceleration with time change to find velocity at point 
- * @param time_change change in time for frames 
+ * @brief adds the acceleration with time change to find velocity at point
+ * @param time_change change in time for frames
  * @author Brady Parker
  * Function allows to find the location and velocity at a certain point
  */
@@ -432,7 +431,7 @@ void Imagefall::acceleration(float time_change)
 }
 /**
  * @brief draws the image based on the falling location and xPos
- * @author Brady Parker 
+ * @author Brady Parker
  * Pulls the information from acceleration function to find xPos and falling_location
  */
 void Imagefall::falling()
@@ -654,12 +653,13 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y])
  * @param text The text contents of the button
  * @param textColor The color of the text
  * @param fill Whether to fill the button in when rendering
+ * @param borderColor The color of the button's border. The same as the color of the button by default.
  * @param doDebounce Whether to have debounce on the button
  * @return A new button
  * @author Isaac Hershhorn
  * Written to allow buttons to be easily created
  */
-Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, bool doDebounce)
+Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor, bool doDebounce)
 {
     this->x = x;
     this->y = y;
@@ -670,6 +670,12 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
     this->textColor = textColor;
     this->fill = fill;
     this->doDebounce = doDebounce;
+    if(borderColor != 0xabcfff){
+        this->borderColor = borderColor;
+    } else {
+        cout << "Potato";
+        this-> borderColor = buttonColor;
+    }
 }
 
 /**
@@ -710,11 +716,12 @@ bool Button::isPressed(bool refresh)
 void Button::render()
 {
     LCD.SetFontColor(buttonColor);
-    LCD.DrawRectangle(x, y, width, height);
     if (fill)
     {
         LCD.FillRectangle(x, y, width, height);
     }
+    LCD.SetFontColor(borderColor);
+    LCD.DrawRectangle(x, y, width, height);
     LCD.SetFontColor(textColor);
     LCD.WriteAt(text, x, y);
 }
@@ -779,16 +786,17 @@ void endFrame()
 /**
  * @brief Updates the screen and mouse values
  * @author Isaac Hershhorn
- * @param background An optional static background image to be used 
+ * @param background An optional static background image to be used
  * Written to allow the mouse values to be easily gotten
  */
-void updateScreen(FEHImage* background)
+void updateScreen(FEHImage *background)
 {
     screenTouched = LCD.Touch(&mouseX, &mouseY);
     LCD.WriteLine(""); // Resets the cursor position
     LCD.Clear();
-    if(background != NULL){
-        background->Draw(0,0);
+    if (background != NULL)
+    {
+        background->Draw(0, 0);
     }
 }
 
@@ -811,68 +819,63 @@ int menu()
     FEHImage *bottle = im.get("BOTTLEIMG.png");
     int x;
     /**
-     * @brief uses the randint and finds a pixel in the screen 
-     * @author Brady Parker 
-     * finds it whithin 300 and 20 bcs bottle size is 20 by 20, then calls the image 
-     * drop for each of the 10, some are randomized and some are not 
+     * @brief uses the randint and finds a pixel in the screen
+     * @author Brady Parker
+     * finds it whithin 300 and 20 bcs bottle size is 20 by 20, then calls the image
+     * drop for each of the 10, some are randomized and some are not
      */
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         x = Random.RandInt();
-        while(x < 20 || x > 300)
+        while (x < 20 || x > 300)
         {
             x = Random.RandInt();
         }
     }
     int y;
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         y = Random.RandInt();
-        while(y < 20 || y > 300)
+        while (y < 20 || y > 300)
         {
             y = Random.RandInt();
         }
-        
     }
     int w;
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         w = Random.RandInt();
-        while(w < 20 || w > 300)
+        while (w < 20 || w > 300)
         {
             w = Random.RandInt();
         }
-        
     }
     int z;
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         z = Random.RandInt();
-        while(z < 20 || z > 300)
+        while (z < 20 || z > 300)
         {
             z = Random.RandInt();
         }
-        
     }
     int p;
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         p = Random.RandInt();
-        while(p < 20 || p > 300)
+        while (p < 20 || p > 300)
         {
             p = Random.RandInt();
         }
-        
     }
     int m;
-    for(int i = 0 ; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         m = Random.RandInt();
-        while(m < 20 || m > 300)
+        while (m < 20 || m > 300)
         {
             m = Random.RandInt();
         }
-        
     }
     Imagefall drop1(x, 20, bottle, 0);
     Imagefall drop2(y, 20, bottle, 120);
@@ -884,21 +887,20 @@ int menu()
     Imagefall drop8(p, 20, bottle, 60);
     Imagefall drop9(m, 20, bottle, 100);
     Imagefall drop10(290, 20, bottle, 180);
-    
 
     int width = LCD_WIDTH / 3 + 30;
-    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Play", BLACK, true);
-    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Stats", BLACK, true);
-    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "How to play", BLACK, true);
-    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Credits", BLACK, true);
+    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Play", BLACK, true, BLACK);
+    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Stats", BLACK, true, BLACK);
+    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "How to play", BLACK, true, BLACK);
+    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Credits", BLACK, true, BLACK);
     ;
-    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "New Game", BLACK, true);
-    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "Load Game", BLACK, true);
+    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "New Game", BLACK, true, BLACK);
+    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "Load Game", BLACK, true, BLACK);
 
     while (true)
     {
         /**
-         * @brief calls for acceleration falling for each drop 
+         * @brief calls for acceleration falling for each drop
          * @author Brady Parker
          */
         background->Draw(0, 0);
@@ -946,13 +948,6 @@ int menu()
             stats.render();
             instructions.render();
             credits.render();
-            LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
-            LCD.DrawRectangle(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
-            LCD.DrawRectangle(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
-            LCD.DrawRectangle(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4);
-            LCD.SetFontColor(WHITE);
-
             if (play.isPressed())
             {
                 // Select between load game and new game
