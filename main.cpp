@@ -249,7 +249,7 @@ private:
     // floats the varaibles for the change in location in the functions
     float falling_location = 0;
     float falling_velocity = 0;
-    float falling_acceleration = 50;
+    float falling_acceleration = 200;
     int xPos;
     int height;
     FEHImage *image;
