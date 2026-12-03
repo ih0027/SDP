@@ -338,6 +338,8 @@ public:
 float totalPlaytime();
 void LoadStats();
 void SaveStats();
+int ObjectivesDone();
+int MaterialsRecyled();
 
 
 /* Main program */
@@ -461,7 +463,9 @@ int main()
  */
 float totalPlaytime()
 {
-    return TIMEPLAYED + (TimeNow()- sessionStart);
+    float NEWTIMEPLAYED = 0;
+    NEWTIMEPLAYED = TIMEPLAYED + (TimeNow()- sessionStart);
+    return NEWTIMEPLAYED;
 }
 
 /**
@@ -487,9 +491,21 @@ void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    fprintf(savefile,"%f %i %i", totalPlaytime(), OBJECTSCOMP, MATERIALRCLD);
+    fprintf(savefile,"%f %i %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
     fclose(savefile);
 }
+
+int ObjectivesDone()
+{
+    OBJECTSCOMP++;
+    return OBJECTSCOMP;
+}
+int MaterialsRecycled()
+{
+    MATERIALRCLD++;
+    return MATERIALRCLD;
+}
+
 /**
  * @brief stores an image and makes it fall with an acceleration of 9.8 pixels per second
  * @param x finds the x position
@@ -984,14 +1000,14 @@ int menu()
         }
     }
     Imagefall drop1(x, 20, bottle, 0);
-    Imagefall drop2(y, 20, bottle, 120);
-    Imagefall drop3(20, 20, bottle, 40);
-    Imagefall drop4(w, 20, bottle, 160);
-    Imagefall drop5(100, 20, bottle, 80);
-    Imagefall drop6(z, 20, bottle, 20);
+    Imagefall drop2(y, 20, bottle, 250);
+    Imagefall drop3(20, 20, bottle, 60);
+    Imagefall drop4(w, 20, bottle, 300);
+    Imagefall drop5(100, 20, bottle, 25);
+    Imagefall drop6(z, 20, bottle, 160);
     Imagefall drop7(200, 20, bottle, 140);
-    Imagefall drop8(p, 20, bottle, 60);
-    Imagefall drop9(m, 20, bottle, 100);
+    Imagefall drop8(p, 20, bottle, 225);
+    Imagefall drop9(m, 20, bottle, 90);
     Imagefall drop10(290, 20, bottle, 180);
 
     int width = LCD_WIDTH / 3 + 30;
