@@ -34,7 +34,7 @@ bool screenTouched;
 /** TIMEPLAYED variable for the save file */
 float TIMEPLAYED;
 /**Tracks the objectives completed*/
-int OBJECTSCOMP = 0;
+float OBJECTSCOMP = 0;
 /**Track the materials recycled */
 int MATERIALRCLD = 0;
 /**time when started the game again */
@@ -62,6 +62,7 @@ struct
     Position pose;
     int height, width;
 } typedef Box;
+
 
 /* Define abstract classes used in the code */
 /**
@@ -358,8 +359,10 @@ public:
 float totalPlaytime();
 void LoadStats();
 void SaveStats();
-int ObjectivesDone();
+float ObjectivesDone();
 int MaterialsRecyled();
+//Sets the clicker on the objectives
+void clickerOB();
 
 /* Main program */
 int main()
@@ -576,7 +579,14 @@ int main()
             LCD.SetFontColor(LIGHTGRAY);
             LCD.FillRectangle(125, 215, 70, 8);
             LCD.SetFontScale(1);
-            
+
+            //Clicks the rectangle of goals to document and save it 
+            clickerOB();
+            LCD.SetFontColor(BLACK);
+            LCD.FillRectangle(220,0,130,25);
+            LCD.SetFontColor(RED);
+            LCD.WriteAt(OBJECTSCOMP, 220, 0);
+            LCD.SetFontColor(WHITE);
             LCD.Update();
         }
 
@@ -587,6 +597,31 @@ int main()
 }
 
 /* Function definitions */
+/**
+ * @brief creates a button that can be pressed and counts how many times 
+ * @author Brady Parker 
+ * Noted its just pressed by how many times ran (not exactly 1 so its a float to hold)
+ */
+void clickerOB()
+{
+    LCD.SetFontColor(RED);
+    LCD.FillCircle(200, 90, 10);
+    LCD.FillCircle(200, 160, 10);
+    LCD.FillCircle(200, 230, 10);
+    LCD.SetFontColor(WHITE);
+    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 80 && mouseY < 100)
+{
+    ObjectivesDone();
+}
+if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 150 && mouseY < 170)
+{
+    ObjectivesDone();
+}
+if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 220 && mouseY < 240)
+{
+    ObjectivesDone();
+}
+}
 
 /**
  * @brief returns the total time played
@@ -610,18 +645,18 @@ void LoadStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "r");
-    fscanf(savefile, "%f %i % i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
+    fscanf(savefile, "%f %f % i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
     fclose(savefile);
 }
 /**
  * @return returns the integers of objectives completed
  * @author Brady Parker
  */
-int ObjectivesDone()
+float ObjectivesDone()
 {
-    int NEWOBJECTSCOMP = 0;
-    NEWOBJECTSCOMP = NEWOBJECTSCOMP + OBJECTSCOMP;
-    return NEWOBJECTSCOMP;
+    float NEWOBJECTSCOMP = 1.0/60;
+    OBJECTSCOMP = NEWOBJECTSCOMP + OBJECTSCOMP;
+    return OBJECTSCOMP;
 }
 /**
  * @return returns the integer of materials recycled
@@ -643,7 +678,7 @@ void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    fprintf(savefile, "%f %i %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
+    fprintf(savefile, "%f %f %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
     fclose(savefile);
 }
 
@@ -1265,7 +1300,7 @@ int menu()
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
-            LCD.Write(ObjectivesDone());
+            LCD.Write(OBJECTSCOMP);
             LCD.WriteLine("");
             LCD.Write("Material Recycled: ");
             LCD.Write(MaterialsRecycled());
@@ -1287,6 +1322,7 @@ int menu()
             LCD.WriteLine("Your goal is process waste into usable products.");
             LCD.WriteLine("Pan the camera with wasd or arrow keys.");
             LCD.WriteLine("Use the number keys to select a structure and click to place.");
+            LCD.WriteLine("Click the goal button to located objectives, store them by clicking the red circle on each one");
             LCD.SetFontColor(WHITE);
             LCD.SetFontScale(1);
             if (Keyboard.isPressed(KEY_ESCAPE))
