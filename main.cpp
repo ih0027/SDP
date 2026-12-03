@@ -211,6 +211,23 @@ class Test : public Sprite{  //TODO remove
 };
 
 /**
+ * @brief A class to represent a background 
+ */
+class Background : public Sprite{ 
+    public:
+        Background(string imageName){
+            hitbox.pose.x = 0;
+            hitbox.pose.y = 0;
+            hitbox.width = 100;
+            hitbox.height = 100;
+            images[0] = im.get(imageName);
+            imageIndex = 0;
+        } 
+
+        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+};
+
+/**
  * @brief A class to be used for rendering items
  * @author Isaac Hershhorn
  * Written to allow items to be easily and consistently rendered
@@ -396,11 +413,14 @@ int main()
     Imagefall drop11(25, 20, Logo, 0);
     Imagefall drop12(255, 20, Logo, 160);
             bool showObjectives = false;
-                    float lastSave = 0;
+    float lastSave = 0;
     LCD.SetFontScale(1);
+    Sprite *background = new Background("Desert2000.png");
+
     while (true)
     {
         startFrame();
+        background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
         /* Process all updates from the world */
         for (int y = 0; y < GRID_Y; y++)
         {
