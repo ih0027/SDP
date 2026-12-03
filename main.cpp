@@ -195,36 +195,39 @@ public:
     }
 };
 
+class Test : public Sprite
+{ // TODO remove
+public:
+    Test(int x, int y)
+    {
+        hitbox.pose.x = x;
+        hitbox.pose.y = y;
+        hitbox.width = 1;
+        hitbox.height = 1;
+        images[0] = im.get("test.png");
+        imageIndex = 0;
+    }
 
-class Test : public Sprite{  //TODO remove 
-    public:
-        Test(int x, int y){
-            hitbox.pose.x = x;
-            hitbox.pose.y = y;
-            hitbox.width = 1;
-            hitbox.height = 1;
-            images[0] = im.get("test.png");
-            imageIndex = 0;
-        } 
-
-        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
 
 /**
- * @brief A class to represent a background 
+ * @brief A class to represent a background
  */
-class Background : public Sprite{ 
-    public:
-        Background(string imageName){
-            hitbox.pose.x = 0;
-            hitbox.pose.y = 0;
-            hitbox.width = 100;
-            hitbox.height = 100;
-            images[0] = im.get(imageName);
-            imageIndex = 0;
-        } 
+class Background : public Sprite
+{
+public:
+    Background(string imageName)
+    {
+        hitbox.pose.x = 0;
+        hitbox.pose.y = 0;
+        hitbox.width = 100;
+        hitbox.height = 100;
+        images[0] = im.get(imageName);
+        imageIndex = 0;
+    }
 
-        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
 
 /**
@@ -358,7 +361,6 @@ void SaveStats();
 int ObjectivesDone();
 int MaterialsRecyled();
 
-
 /* Main program */
 int main()
 {
@@ -371,8 +373,8 @@ int main()
     Sprite *right = new EmptySprite();
     Camera cam;
 
-   LoadStats();
-   sessionStart = TimeNow();
+    LoadStats();
+    sessionStart = TimeNow();
 
     LCD.SetBackgroundColor(GREEN);
 
@@ -399,23 +401,53 @@ int main()
         return 1;
     }
     /* Main game loop */
-    world[0][0] = new Test(0,0);
-    world[25][25] = new Test(25,25);
-    world[50][50] = new Test(50,50);
-    world[75][75] = new Test(75,75);
-    world[99][99] = new Test(99,99);
+    world[0][0] = new Test(0, 0);
+    world[25][25] = new Test(25, 25);
+    world[50][50] = new Test(50, 50);
+    world[75][75] = new Test(75, 75);
+    world[99][99] = new Test(99, 99);
     fps.clear();
     Sprite *offmap = new EmptySprite();
+    /**
+     * @brief sets the objective button on the game
+     * @author Brady Parker
+     * sets showing the objectives to true, then calling it and activating inside the game if pressed
+     */
     LCD.SetFontScale(.5);
     Button Objective = Button(125, 0, 68, 20, SANDYBROWN, "GOALS", BLACK, true, BLACK);
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
     Imagefall drop11(25, 20, Logo, 0);
     Imagefall drop12(255, 20, Logo, 160);
-            bool showObjectives = false;
+    bool showObjectives = false;
     float lastSave = 0;
     LCD.SetFontScale(1);
     Sprite *background = new Background("Desert2000.png");
+    int goalvar1, goalvar2, goalvar3;
+    for (int i = 0; i < 1; i++)
+    {
+        goalvar1 = Random.RandInt();
+        while (goalvar1 < 20 || goalvar1 > 60)
+        {
+            goalvar1 = Random.RandInt();
+        }
+    }
+        for (int i = 0; i < 1; i++)
+    {
+        goalvar2 = Random.RandInt();
+        while (goalvar2 < 2 || goalvar2 > 5)
+        {
+            goalvar2 = Random.RandInt();
+        }
+    }
+        for (int i = 0; i < 1; i++)
+    {
+        goalvar3 = Random.RandInt();
+        while (goalvar3 < 10 || goalvar3 > 30)
+        {
+            goalvar3 = Random.RandInt();
+        }
+    }
 
     while (true)
     {
@@ -470,29 +502,82 @@ int main()
         // TODO Process player input for placing items and for pause menu
 
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
-        //this updates the time automaticly and writes them to the file every 10 seconds 
-        if(TimeNow()-lastSave > 10)
+        // this updates the time automaticly and writes them to the file every 10 seconds
+        if (TimeNow() - lastSave > 10)
         {
             SaveStats();
             lastSave = TimeNow();
         }
 
-        if(Objective.isPressed())
+        // if goals is pressed and false, it goes to true (meaning opening up), then if its clicked again, goes to false (closing it)
+        if (Objective.isPressed())
         {
-            showObjectives =! showObjectives;
+            if (showObjectives == true)
+            {
+                showObjectives = false;
+            }
+            else
+            {
+                showObjectives = true;
+            }
         }
 
-        if(showObjectives)
+        // Basic cosmetics that is in the task bar
+        if (showObjectives)
         {
             OBJbackground->Draw(0, 0);
             LCD.SetFontColor(BISQUE);
-            LCD.FillRectangle(100,0,120,240);
+            LCD.FillRectangle(100, 0, 120, 240);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(100,0,120,240);
+            LCD.DrawRectangle(100, 0, 120, 240);
             drop11.acceleration(1.0 / FPS);
             drop11.falling();
             drop12.acceleration(1.0 / FPS);
             drop12.falling();
+            LCD.SetFontScale(.5);
+            // Objective 1
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 30, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 30, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 1", 125, 30);
+            LCD.WriteAt("Recycle", 125, 40);
+            // finding a random integer for goal
+            LCD.WriteAt((goalvar1), 125, 50);
+            LCD.WriteAt("Materials", 125, 60);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 75, 70, 8);
+
+
+            // Objective 2
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 100, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 100, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 2", 125, 100);
+            LCD.WriteAt("Find",125, 110);
+            LCD.WriteAt((goalvar2),125,120);
+            LCD.WriteAt("Landfills",125,130);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 145, 70, 8);
+
+            // Objective 3
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 170, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 170, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 3", 125, 170);
+            LCD.WriteAt("Place",125, 180);
+            LCD.WriteAt((goalvar3),125,190);
+            LCD.WriteAt("Belts Down", 125, 200);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 215, 70, 8);
+            LCD.SetFontScale(1);
+            
+            LCD.Update();
         }
 
         Objective.render();
@@ -504,22 +589,22 @@ int main()
 /* Function definitions */
 
 /**
- * @brief returns the total time played 
- * @returns returns the total new time played in the game 
+ * @brief returns the total time played
+ * @returns returns the total new time played in the game
  * @author Brady Parker
- * Adds the total time played from before and now adds the current time played in game 
+ * Adds the total time played from before and now adds the current time played in game
  */
 float totalPlaytime()
 {
     float NEWTIMEPLAYED = 0;
-    NEWTIMEPLAYED = TIMEPLAYED + (TimeNow()- sessionStart);
+    NEWTIMEPLAYED = TIMEPLAYED + (TimeNow() - sessionStart);
     return NEWTIMEPLAYED;
 }
 
 /**
- * @brief opens the file with stats and reads them to the varaiables 
+ * @brief opens the file with stats and reads them to the varaiables
  * @author Brady Parker
- * The stats include time, objectives, and materials recycled, it makes these as variables 
+ * The stats include time, objectives, and materials recycled, it makes these as variables
  */
 void LoadStats()
 {
@@ -527,7 +612,6 @@ void LoadStats()
     savefile = fopen("REFACTORYSAVE", "r");
     fscanf(savefile, "%f %i % i", &TIMEPLAYED, &OBJECTSCOMP, &MATERIALRCLD);
     fclose(savefile);
-
 }
 /**
  * @return returns the integers of objectives completed
@@ -540,7 +624,7 @@ int ObjectivesDone()
     return NEWOBJECTSCOMP;
 }
 /**
- * @return returns the integer of materials recycled 
+ * @return returns the integer of materials recycled
  * @author Brady Parker
  */
 int MaterialsRecycled()
@@ -551,7 +635,7 @@ int MaterialsRecycled()
 }
 
 /**
- * @brief writes the current statices onto a save file 
+ * @brief writes the current statices onto a save file
  * @author Brady Parker
  * takes the full time statitistics and updates it back to the save file that canm be read
  */
@@ -559,7 +643,7 @@ void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    fprintf(savefile,"%f %i %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
+    fprintf(savefile, "%f %i %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
     fclose(savefile);
 }
 
@@ -621,7 +705,7 @@ void Camera::CameraPan()
         yPix = max(0, yPix);
         /* Convert to pixel and grid level movement */
         PanY = yPix / GRID_SIZE;
-        yPix = yPix % GRID_SIZE; 
+        yPix = yPix % GRID_SIZE;
     }
     if (Keyboard.areAnyPressed({KEY_S, KEY_DOWN}))
     {
@@ -629,7 +713,7 @@ void Camera::CameraPan()
         /* Prevent moving offscreen */
         yPix += min(0, (GRID_Y * GRID_SIZE) - (yPix + (GRID_SIZE * PanY)) - LCD_HEIGHT);
         /* Check for movement overflowing from pixel level to grid level */
-        PanY += yPix/GRID_SIZE;
+        PanY += yPix / GRID_SIZE;
         yPix = yPix % GRID_SIZE;
     }
     if (Keyboard.areAnyPressed({KEY_A, KEY_LEFT}))
@@ -640,7 +724,7 @@ void Camera::CameraPan()
         xPix = max(0, xPix);
         /* Convert to pixel and grid level movement */
         PanX = xPix / GRID_SIZE;
-        xPix = xPix % GRID_SIZE; 
+        xPix = xPix % GRID_SIZE;
     }
     if (Keyboard.areAnyPressed({KEY_D, KEY_RIGHT}))
     {
@@ -648,7 +732,7 @@ void Camera::CameraPan()
         /* Prevent moving offscreen */
         xPix += min(0, (GRID_X * GRID_SIZE) - (xPix + (GRID_SIZE * PanX)) - LCD_WIDTH);
         /* Check for movement overflowing from pixel level to grid level */
-        PanX += xPix/GRID_SIZE;
+        PanX += xPix / GRID_SIZE;
         xPix = xPix % GRID_SIZE;
     }
 }
@@ -854,10 +938,13 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
     this->textColor = textColor;
     this->fill = fill;
     this->doDebounce = doDebounce;
-    if(borderColor != 0xabcfff){
+    if (borderColor != 0xabcfff)
+    {
         this->borderColor = borderColor;
-    } else {
-        this-> borderColor = buttonColor;
+    }
+    else
+    {
+        this->borderColor = buttonColor;
     }
 }
 
@@ -1173,8 +1260,8 @@ int menu()
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 75);
             LCD.Write("Playtime: ");
-            //pulls the total play time for return and divides for 60 for minutes
-            LCD.Write(totalPlaytime() / 60); 
+            // pulls the total play time for return and divides for 60 for minutes
+            LCD.Write(totalPlaytime() / 60);
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
@@ -1196,7 +1283,7 @@ int menu()
             LCD.FillRectangle(2, 2, 316, 138);
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 138);
-            LCD.SetFontScale(1);
+            LCD.SetFontScale(.5);
             LCD.WriteLine("Your goal is process waste into usable products.");
             LCD.WriteLine("Pan the camera with wasd or arrow keys.");
             LCD.WriteLine("Use the number keys to select a structure and click to place.");
@@ -1215,10 +1302,12 @@ int menu()
             LCD.FillRectangle(2, 2, 316, 118);
             LCD.SetFontColor(BLACK);
             LCD.DrawRectangle(2, 2, 316, 118);
+            LCD.SetFontScale(.5);
             LCD.WriteLine("A game by");
             LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
             LCD.WriteLine("Images From _____");
             LCD.WriteLine("Code created referencing FEH SPD Simulator Docs");
+            LCD.SetFontScale(1);
             if (Keyboard.isPressed(KEY_ESCAPE))
             {
                 state = 'm';
@@ -1240,7 +1329,9 @@ int menu()
 void customSleep(unsigned long int ms)
 {
     unsigned long int t = TimeNowMSec();
-    while (TimeNowMSec() - t < ms){}
+    while (TimeNowMSec() - t < ms)
+    {
+    }
 }
 
 /**
