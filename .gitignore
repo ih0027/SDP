@@ -49,3 +49,6 @@ game
 
 #Backup files
 *.bak
+
+#Save files 
+*SAVE
