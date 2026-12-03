@@ -214,10 +214,18 @@ public:
 
 /**
  * @brief A class to represent a background
+ * @author Isaac Hershhorn
+ * Written to allow backgrounds to be represented with the same sprite base class as most other displayed objects
  */
 class Background : public Sprite
 {
 public:
+    /**
+     * @brief Initializes a new background
+     * @param imageName The name of the image the background should display
+     * @author Isaac Hershhorn
+     * Written to allow backgrounds to be easily created
+     */
     Background(string imageName)
     {
         hitbox.pose.x = 0;
@@ -228,6 +236,12 @@ public:
         imageIndex = 0;
     }
 
+    /**
+     * @brief Updates a background by doing nothing
+     * @param all Unused parameters for compatability 
+     * @author Isaac Hershhorn
+     * Written to make backgrounds able to be handled like a normal sprite 
+     */
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
 
@@ -317,10 +331,12 @@ private:
     float lastPressedTime = 0;
     // Stores whether the utton should have debounce
     bool doDebounce;
+    // Stores whether the button was pressed the last cycle so that a button cannot be pressed consecutively
+    bool lastPressed; 
 
 public:
     Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor = 0xabcfff, bool doDebounce = true);
-    bool isPressed(bool refresh = false);
+    bool isPressed(bool allowSingleClickRepeat = false, bool refresh = false);
     void render();
     void setPosition(int x, int y);
     void setDimensions(int width, int height);
@@ -587,7 +603,6 @@ int main()
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
-            LCD.Update();
         }
 
         Objective.render();
@@ -990,7 +1005,7 @@ Button::Button(int x, int y, int width, int height, unsigned int buttonColor, ch
  * @author Isaac Hershhorn
  * Written to allow buttons to easily check if they are clicked
  */
-bool Button::isPressed(bool refresh)
+bool Button::isPressed(bool allowSingleClickRepeat, bool refresh)
 {
     // Update the screen if requested
     if (refresh)
@@ -1004,12 +1019,18 @@ bool Button::isPressed(bool refresh)
     }
     if (screenTouched)
     {
+        // Check if the user is still holding down the mouse after pressing the button and whether that should be allowed to be a new press
+        if(!allowSingleClickRepeat && lastPressed){
+                return false;
+            }
         if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height)
         {
             lastPressedTime = TimeNow();
+            lastPressed = true;
             return true;
         }
     }
+    lastPressed = false;
     return false;
 }
 
