@@ -420,6 +420,7 @@ int main()
     Button Objective = Button(125, 0, 68, 20, SANDYBROWN, "GOALS", BLACK, true, BLACK);
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
+    FEHImage *Fill = im.get("landf.png");
     Imagefall drop11(25, 20, Logo, 0);
     Imagefall drop12(255, 20, Logo, 160);
     bool showObjectives = false;
@@ -525,6 +526,12 @@ int main()
             }
         }
 
+        /**
+         * @brief Basic cosmetics in the task bar 
+         * @author Brady Parker 
+         * Uses clicker to track how many objectives one has done 
+         * referenced https://www.geeksforgeeks.org/c/bool-in-c/
+         */
         // Basic cosmetics that is in the task bar
         if (showObjectives)
         {
@@ -1291,9 +1298,9 @@ int menu()
             // Stats
             LCD.SetFontColor(DARKKHAKI);
             LCD.ScaleColor(DARKKHAKI, .2f);
-            LCD.FillRectangle(2, 2, 316, 75);
+            LCD.FillRectangle(1, 2, 316, 75);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2, 2, 316, 75);
+            LCD.DrawRectangle(1, 2, 316, 75);
             LCD.Write("Playtime: ");
             // pulls the total play time for return and divides for 60 for minutes
             LCD.Write(totalPlaytime() / 60);
@@ -1315,9 +1322,9 @@ int menu()
             // Instructions
             LCD.SetFontColor(DARKKHAKI);
             LCD.ScaleColor(DARKKHAKI, .2f);
-            LCD.FillRectangle(2, 2, 316, 138);
+            LCD.FillRectangle(1, 2, 316, 138);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2, 2, 316, 138);
+            LCD.DrawRectangle(1, 2, 316, 138);
             LCD.SetFontScale(.5);
             LCD.WriteLine("Your goal is process waste into usable products.");
             LCD.WriteLine("Pan the camera with wasd or arrow keys.");
@@ -1335,9 +1342,9 @@ int menu()
             // Credits
             LCD.SetFontColor(DARKKHAKI);
             LCD.ScaleColor(DARKKHAKI, .2f);
-            LCD.FillRectangle(2, 2, 316, 118);
+            LCD.FillRectangle(1, 2, 316, 118);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(2, 2, 316, 118);
+            LCD.DrawRectangle(1, 2, 316, 118);
             LCD.SetFontScale(.5);
             LCD.WriteLine("A game by");
             LCD.WriteLine("Isaac Hershhhorn and Brady Parker");
