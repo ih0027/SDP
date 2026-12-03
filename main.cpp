@@ -389,7 +389,15 @@ int main()
     world[99][99] = new Test(99,99);
     fps.clear();
     Sprite *offmap = new EmptySprite();
-
+    LCD.SetFontScale(.5);
+    Button Objective = Button(125, 0, 68, 20, SANDYBROWN, "GOALS", BLACK, true, BLACK);
+    FEHImage *OBJbackground = im.get("FACT.png");
+    FEHImage *Logo = im.get("Recycle.png");
+    Imagefall drop11(25, 20, Logo, 0);
+    Imagefall drop12(255, 20, Logo, 160);
+            bool showObjectives = false;
+                    float lastSave = 0;
+    LCD.SetFontScale(1);
     while (true)
     {
         startFrame();
@@ -443,12 +451,31 @@ int main()
 
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
         //this updates the time automaticly and writes them to the file every 10 seconds 
-        float lastSave = 0;
         if(TimeNow()-lastSave > 10)
         {
             SaveStats();
             lastSave = TimeNow();
         }
+
+        if(Objective.isPressed())
+        {
+            showObjectives =! showObjectives;
+        }
+
+        if(showObjectives)
+        {
+            OBJbackground->Draw(0, 0);
+            LCD.SetFontColor(BISQUE);
+            LCD.FillRectangle(100,0,120,240);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(100,0,120,240);
+            drop11.acceleration(1.0 / FPS);
+            drop11.falling();
+            drop12.acceleration(1.0 / FPS);
+            drop12.falling();
+        }
+
+        Objective.render();
         updateScreen();
         endFrame();
     }
@@ -458,6 +485,7 @@ int main()
 
 /**
  * @brief returns the total time played 
+ * @returns returns the total new time played in the game 
  * @author Brady Parker
  * Adds the total time played from before and now adds the current time played in game 
  */
@@ -481,6 +509,26 @@ void LoadStats()
     fclose(savefile);
 
 }
+/**
+ * @return returns the integers of objectives completed
+ * @author Brady Parker
+ */
+int ObjectivesDone()
+{
+    int NEWOBJECTSCOMP = 0;
+    NEWOBJECTSCOMP = NEWOBJECTSCOMP + OBJECTSCOMP;
+    return NEWOBJECTSCOMP;
+}
+/**
+ * @return returns the integer of materials recycled 
+ * @author Brady Parker
+ */
+int MaterialsRecycled()
+{
+    int NEWMATERIALRCLD = 0;
+    NEWMATERIALRCLD = MATERIALRCLD + NEWMATERIALRCLD;
+    return NEWMATERIALRCLD;
+}
 
 /**
  * @brief writes the current statices onto a save file 
@@ -493,17 +541,6 @@ void SaveStats()
     savefile = fopen("REFACTORYSAVE", "w");
     fprintf(savefile,"%f %i %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
     fclose(savefile);
-}
-
-int ObjectivesDone()
-{
-    OBJECTSCOMP++;
-    return OBJECTSCOMP;
-}
-int MaterialsRecycled()
-{
-    MATERIALRCLD++;
-    return MATERIALRCLD;
 }
 
 /**
@@ -1121,10 +1158,10 @@ int menu()
             LCD.Write(" min");
             LCD.WriteLine("");
             LCD.Write("Objectives Completed: ");
-            LCD.Write(OBJECTSCOMP);
+            LCD.Write(ObjectivesDone());
             LCD.WriteLine("");
             LCD.Write("Material Recycled: ");
-            LCD.Write(MATERIALRCLD);
+            LCD.Write(MaterialsRecycled());
             LCD.Write(" lbs");
             if (Keyboard.isPressed(KEY_ESCAPE))
             {
