@@ -401,6 +401,7 @@ int main()
     Sprite *left = new EmptySprite();
     Sprite *right = new EmptySprite();
     Camera cam;
+    bool quit = false;
     char state = 'g';
 
     LoadStats();
@@ -445,11 +446,25 @@ int main()
      */
     LCD.SetFontScale(.5);
     Button Objective = Button(125, 0, 68, 20, SANDYBROWN, "GOALS", BLACK, true, BLACK);
+    Button Pause1MM = Button(10, 160, 80, 60, MEDIUMSPRINGGREEN, "  MAIN MENU", BLACK, true, BLACK);
+    Button Pause2R = Button(120, 160, 80, 60, MEDIUMSPRINGGREEN, "   RESUME", BLACK, true, BLACK);
+    Button Pause3SQ = Button(230, 160, 80, 60, MEDIUMSPRINGGREEN, " SAVE / QUIT", BLACK, true, BLACK);
+    Button Pause4G = Button(10, 130, 300, 20, MEDIUMSPRINGGREEN, "          O  B  J  E  C  T  I  V  E  S ", BLACK, true, BLACK);
+    Button Increment1 = Button(190, 70, 20, 20, RED, "", BLACK, true, BLACK);
+    Button Increment2 = Button(190, 140, 20, 20, RED, "", BLACK, true, BLACK);
+    Button Increment3 = Button(190, 210, 20, 20, RED, "", BLACK, true, BLACK);
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
     FEHImage *Fill = im.get("landf.png");
+    FEHImage *LOGO = im.get("Factorio3.png");
     Imagefall drop11(25, 20, Logo, 0);
     Imagefall drop12(255, 20, Logo, 160);
+    Imagefall drop13(20, 20, Logo, 0);
+    Imagefall drop14(70, 20, Logo, 140);
+    Imagefall drop15(120, 20, Logo, 70);
+    Imagefall drop16(170, 20, Logo, 210);
+    Imagefall drop17(220, 20, Logo, 160);
+    Imagefall drop18(270, 20, Logo, 300);
     bool showObjectives = false;
     float lastSave = 0;
     LCD.SetFontScale(1);
@@ -482,7 +497,7 @@ int main()
     }
 
     /* Main loop */
-    while (true)
+    while (!quit)
     {
         startFrame();
         switch (state)
@@ -609,12 +624,26 @@ int main()
             LCD.SetFontScale(1);
 
             // Clicks the rectangle of goals to document and save it
-            clickerOB();
+            Increment1.render();
+            Increment2.render();
+            Increment3.render();
             LCD.SetFontColor(BLACK);
             LCD.FillRectangle(220, 0, 130, 25);
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
+            if(Increment1.isPressed())
+            {
+                ObjectivesDone();
+            }
+            else if(Increment2.isPressed())
+            {
+                ObjectivesDone();
+            }
+            else if(Increment3.isPressed())
+            {
+                ObjectivesDone();
+            }
 
             Objective.render();
             if (Objective.isPressed())
@@ -636,6 +665,47 @@ int main()
             greyOut->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
 
             // TODO Add buttons and functionality. Should be able to return to main menu, resume, or save and quit. Render buttons over normal world
+            LCD.SetFontScale(.5);
+            drop13.acceleration(1.0 / FPS);
+            drop13.falling();
+            drop14.acceleration(1.0 / FPS);
+            drop14.falling();
+            drop15.acceleration(1.0 / FPS);
+            drop15.falling();
+            drop16.acceleration(1.0 / FPS);
+            drop16.falling();
+            drop17.acceleration(1.0 / FPS);
+            drop17.falling();
+            drop18.acceleration(1.0 / FPS);
+            drop18.falling();
+            LOGO->Draw(0,-20);
+            Pause1MM.render();
+            Pause2R.render();
+            Pause3SQ.render();
+            Pause4G.render();
+            LCD.SetFontScale(1);
+
+            if (Pause2R.isPressed())
+            {
+                state = 'g';
+            }
+            else if (Pause4G.isPressed())
+            {
+                state = 'o';
+            }
+            else if (Pause3SQ.isPressed())
+            {
+                //save game 
+                SaveStats();
+                quit = true;
+            }
+            else if (Pause1MM.isPressed())
+            {
+                SaveStats();
+                Sleep(800);
+                menu();
+                state = 'g';
+            }
             break;
         }
 
@@ -664,19 +734,11 @@ void clickerOB()
     LCD.FillCircle(200, 90, 10);
     LCD.FillCircle(200, 160, 10);
     LCD.FillCircle(200, 230, 10);
+    LCD.SetFontColor(BLACK);
+    LCD.DrawCircle(200, 90, 10);
+    LCD.DrawCircle(200, 160, 10);
+    LCD.DrawCircle(200, 230, 10);
     LCD.SetFontColor(WHITE);
-    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 80 && mouseY < 100)
-    {
-        ObjectivesDone();
-    }
-    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 150 && mouseY < 170)
-    {
-        ObjectivesDone();
-    }
-    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 220 && mouseY < 240)
-    {
-        ObjectivesDone();
-    }
 }
 
 /**
@@ -710,7 +772,7 @@ void LoadStats()
  */
 float ObjectivesDone()
 {
-    float NEWOBJECTSCOMP = 1.0 / 60;
+    float NEWOBJECTSCOMP = 1.0;
     OBJECTSCOMP = NEWOBJECTSCOMP + OBJECTSCOMP;
     return OBJECTSCOMP;
 }
@@ -1253,13 +1315,13 @@ int menu()
     Imagefall drop10(290, 20, bottle, 180);
 
     int width = LCD_WIDTH / 3 + 30;
-    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Play", BLACK, true, BLACK);
-    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Stats", BLACK, true, BLACK);
+    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "   Play", BLACK, true, BLACK);
+    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "   Stats", BLACK, true, BLACK);
     Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "How to play", BLACK, true, BLACK);
-    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "Credits", BLACK, true, BLACK);
+    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "  Credits", BLACK, true, BLACK);
     ;
-    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "New Game", BLACK, true, BLACK);
-    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "Load Game", BLACK, true, BLACK);
+    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "  New Game", BLACK, true, BLACK);
+    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "  Load Game", BLACK, true, BLACK);
 
     while (true)
     {
@@ -1352,11 +1414,12 @@ int menu()
             break;
         case 's':
             // Stats
+            LCD.SetFontScale(.5);
             LCD.SetFontColor(DARKKHAKI);
             LCD.ScaleColor(DARKKHAKI, .2f);
-            LCD.FillRectangle(1, 2, 316, 75);
+            LCD.FillRectangle(1, 2, 316, 40);
             LCD.SetFontColor(BLACK);
-            LCD.DrawRectangle(1, 2, 316, 75);
+            LCD.DrawRectangle(1, 2, 316, 40);
             LCD.Write("Playtime: ");
             // pulls the total play time for return and divides for 60 for minutes
             LCD.Write(totalPlaytime() / 60);
@@ -1368,6 +1431,7 @@ int menu()
             LCD.Write("Material Recycled: ");
             LCD.Write(MaterialsRecycled());
             LCD.Write(" lbs");
+            LCD.SetFontScale(1);
             if (Keyboard.isPressed(KEY_ESCAPE))
             {
                 state = 'm';
