@@ -63,7 +63,6 @@ struct
     int height, width;
 } typedef Box;
 
-
 /* Define abstract classes used in the code */
 /**
  * @brief An abstract class to manage all sprites that will be displayed to the screen. Will be inherited by all objects that will need to be rendered.
@@ -238,9 +237,9 @@ public:
 
     /**
      * @brief Updates a background by doing nothing
-     * @param all Unused parameters for compatability 
+     * @param all Unused parameters for compatability
      * @author Isaac Hershhorn
-     * Written to make backgrounds able to be handled like a normal sprite 
+     * Written to make backgrounds able to be handled like a normal sprite
      */
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
@@ -332,7 +331,7 @@ private:
     // Stores whether the utton should have debounce
     bool doDebounce;
     // Stores whether the button was pressed the last cycle so that a button cannot be pressed consecutively
-    bool lastPressed; 
+    bool lastPressed;
 
 public:
     Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor = 0xabcfff, bool doDebounce = true);
@@ -377,7 +376,7 @@ void LoadStats();
 void SaveStats();
 float ObjectivesDone();
 int MaterialsRecyled();
-//Sets the clicker on the objectives
+// Sets the clicker on the objectives
 void clickerOB();
 
 /* Main program */
@@ -391,6 +390,7 @@ int main()
     Sprite *left = new EmptySprite();
     Sprite *right = new EmptySprite();
     Camera cam;
+    char state = 'g';
 
     LoadStats();
     sessionStart = TimeNow();
@@ -452,7 +452,7 @@ int main()
             goalvar1 = Random.RandInt();
         }
     }
-        for (int i = 0; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         goalvar2 = Random.RandInt();
         while (goalvar2 < 2 || goalvar2 > 5)
@@ -460,7 +460,7 @@ int main()
             goalvar2 = Random.RandInt();
         }
     }
-        for (int i = 0; i < 1; i++)
+    for (int i = 0; i < 1; i++)
     {
         goalvar3 = Random.RandInt();
         while (goalvar3 < 10 || goalvar3 > 30)
@@ -469,88 +469,77 @@ int main()
         }
     }
 
+    /* Main loop */
     while (true)
     {
         startFrame();
-        background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
-        /* Process all updates from the world */
-        for (int y = 0; y < GRID_Y; y++)
+        switch (state)
         {
-            for (int x = 0; x < GRID_X; x++)
+        case 'g': // Game
+            background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+            /* Process all updates from the world */
+            for (int y = 0; y < GRID_Y; y++)
             {
-                /* Check if the sprite is on the edge, if so pass the offmap empty sprite as adjacent instead of the normal adjacent sprite */
-                if (y == 0)
+                for (int x = 0; x < GRID_X; x++)
                 {
-                    above = offmap;
+                    /* Check if the sprite is on the edge, if so pass the offmap empty sprite as adjacent instead of the normal adjacent sprite */
+                    if (y == 0)
+                    {
+                        above = offmap;
+                    }
+                    else
+                    {
+                        above = world[x][y - 1];
+                    }
+                    if (y == GRID_Y - 1)
+                    {
+                        below = offmap;
+                    }
+                    else
+                    {
+                        below = world[x][y + 1];
+                    }
+                    if (x == 0)
+                    {
+                        left = offmap;
+                    }
+                    else
+                    {
+                        left = world[x - 1][y];
+                    }
+                    if (x == GRID_X - 1)
+                    {
+                        right = offmap;
+                    }
+                    else
+                    {
+                        right = world[x + 1][y];
+                    }
+                    // Update and render all sprites
+                    world[x][y]->update(above, below, left, right);
+                    world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
                 }
-                else
-                {
-                    above = world[x][y - 1];
-                }
-                if (y == GRID_Y - 1)
-                {
-                    below = offmap;
-                }
-                else
-                {
-                    below = world[x][y + 1];
-                }
-                if (x == 0)
-                {
-                    left = offmap;
-                }
-                else
-                {
-                    left = world[x - 1][y];
-                }
-                if (x == GRID_X - 1)
-                {
-                    right = offmap;
-                }
-                else
-                {
-                    right = world[x + 1][y];
-                }
-                // Update and render all sprites
-                world[x][y]->update(above, below, left, right);
-                world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             }
-        }
 
-        /* Process player input */
-        cam.CameraPan();
-        // TODO Process player input for placing items and for pause menu
+            /* Process player input */
+            cam.CameraPan();
+            // TODO Process player input for placing items and for pause menu
 
-        LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
-        // this updates the time automaticly and writes them to the file every 10 seconds
-        if (TimeNow() - lastSave > 10)
-        {
-            SaveStats();
-            lastSave = TimeNow();
-        }
+            LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
-        // if goals is pressed and false, it goes to true (meaning opening up), then if its clicked again, goes to false (closing it)
-        if (Objective.isPressed())
-        {
-            if (showObjectives == true)
-            {
-                showObjectives = false;
+            Objective.render();
+            if(Objective.isPressed()){
+                state = 'o';
             }
-            else
-            {
-                showObjectives = true;
-            }
-        }
+            break;
+        case 'o': // Objectives 
 
-        /**
-         * @brief Basic cosmetics in the task bar 
-         * @author Brady Parker 
-         * Uses clicker to track how many objectives one has done 
-         * referenced https://www.geeksforgeeks.org/c/bool-in-c/
-         */
-        // Basic cosmetics that is in the task bar
-        if (showObjectives)
-        {
+            /**
+             * @brief Basic cosmetics in the task bar
+             * @author Brady Parker
+             * Uses clicker to track how many objectives one has done
+             * referenced https://www.geeksforgeeks.org/c/bool-in-c/
+             */
             OBJbackground->Draw(0, 0);
             LCD.SetFontColor(BISQUE);
             LCD.FillRectangle(100, 0, 120, 240);
@@ -575,7 +564,6 @@ int main()
             LCD.SetFontColor(LIGHTGRAY);
             LCD.FillRectangle(125, 75, 70, 8);
 
-
             // Objective 2
             LCD.SetFontColor(DARKGOLDENROD);
             LCD.FillRectangle(120, 100, 80, 60);
@@ -583,9 +571,9 @@ int main()
             LCD.DrawRectangle(120, 100, 80, 60);
             LCD.SetFontColor(WHITE);
             LCD.WriteAt("OBJECTIVE 2", 125, 100);
-            LCD.WriteAt("Find",125, 110);
-            LCD.WriteAt((goalvar2),125,120);
-            LCD.WriteAt("Landfills",125,130);
+            LCD.WriteAt("Find", 125, 110);
+            LCD.WriteAt((goalvar2), 125, 120);
+            LCD.WriteAt("Landfills", 125, 130);
             LCD.SetFontColor(LIGHTGRAY);
             LCD.FillRectangle(125, 145, 70, 8);
 
@@ -596,23 +584,36 @@ int main()
             LCD.DrawRectangle(120, 170, 80, 60);
             LCD.SetFontColor(WHITE);
             LCD.WriteAt("OBJECTIVE 3", 125, 170);
-            LCD.WriteAt("Place",125, 180);
-            LCD.WriteAt((goalvar3),125,190);
+            LCD.WriteAt("Place", 125, 180);
+            LCD.WriteAt((goalvar3), 125, 190);
             LCD.WriteAt("Belts Down", 125, 200);
             LCD.SetFontColor(LIGHTGRAY);
             LCD.FillRectangle(125, 215, 70, 8);
             LCD.SetFontScale(1);
 
-            //Clicks the rectangle of goals to document and save it 
+            // Clicks the rectangle of goals to document and save it
             clickerOB();
             LCD.SetFontColor(BLACK);
-            LCD.FillRectangle(220,0,130,25);
+            LCD.FillRectangle(220, 0, 130, 25);
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
+
+            Objective.render();
+            if(Objective.isPressed()){
+                state = 'g';
+            }
+            break;
         }
 
-        Objective.render();
+        /* Processes that run no matter what state the game is in */
+        // this updates the time automaticly and writes them to the file every 10 seconds
+        if (TimeNow() - lastSave > 10)
+        {
+            SaveStats();
+            lastSave = TimeNow();
+        }
+
         updateScreen();
         endFrame();
     }
@@ -620,8 +621,8 @@ int main()
 
 /* Function definitions */
 /**
- * @brief creates a button that can be pressed and counts how many times 
- * @author Brady Parker 
+ * @brief creates a button that can be pressed and counts how many times
+ * @author Brady Parker
  * Noted its just pressed by how many times ran (not exactly 1 so its a float to hold)
  */
 void clickerOB()
@@ -632,17 +633,17 @@ void clickerOB()
     LCD.FillCircle(200, 230, 10);
     LCD.SetFontColor(WHITE);
     if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 80 && mouseY < 100)
-{
-    ObjectivesDone();
-}
-if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 150 && mouseY < 170)
-{
-    ObjectivesDone();
-}
-if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 220 && mouseY < 240)
-{
-    ObjectivesDone();
-}
+    {
+        ObjectivesDone();
+    }
+    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 150 && mouseY < 170)
+    {
+        ObjectivesDone();
+    }
+    if (screenTouched && mouseX > 190 && mouseX < 210 && mouseY > 220 && mouseY < 240)
+    {
+        ObjectivesDone();
+    }
 }
 
 /**
@@ -676,7 +677,7 @@ void LoadStats()
  */
 float ObjectivesDone()
 {
-    float NEWOBJECTSCOMP = 1.0/60;
+    float NEWOBJECTSCOMP = 1.0 / 60;
     OBJECTSCOMP = NEWOBJECTSCOMP + OBJECTSCOMP;
     return OBJECTSCOMP;
 }
@@ -1027,9 +1028,10 @@ bool Button::isPressed(bool allowSingleClickRepeat, bool refresh)
     if (screenTouched)
     {
         // Check if the user is still holding down the mouse after pressing the button and whether that should be allowed to be a new press
-        if(!allowSingleClickRepeat && lastPressed){
-                return false;
-            }
+        if (!allowSingleClickRepeat && lastPressed)
+        {
+            return false;
+        }
         if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height)
         {
             lastPressedTime = TimeNow();
