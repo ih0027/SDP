@@ -51,4 +51,4 @@ game
 *.bak
 
 #Save files 
-*SAVE
+REFACTORYSAVE
