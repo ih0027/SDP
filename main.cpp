@@ -112,6 +112,16 @@ public:
     {
         return false;
     };
+
+    /**
+     * @brief A base template that allows the placer to check if sprites can be overridden
+     * @returns Whether the sprite can be overridden 
+     * @author Isaac Hershhorn
+     * Written to allow checking for whether a sprite can be overridden for placing 
+     */
+    virtual bool overridable(){
+        return true;
+    }
 };
 
 /**
@@ -378,6 +388,7 @@ float ObjectivesDone();
 int MaterialsRecyled();
 // Sets the clicker on the objectives
 void clickerOB();
+void place();
 
 /* Main program */
 int main()
@@ -443,6 +454,7 @@ int main()
     float lastSave = 0;
     LCD.SetFontScale(1);
     Sprite *background = new Background("Desert2000.png");
+    Sprite *greyOut = new Background("GreyOut.png");
     int goalvar1, goalvar2, goalvar3;
     for (int i = 0; i < 1; i++)
     {
@@ -528,11 +540,16 @@ int main()
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
             Objective.render();
-            if(Objective.isPressed()){
+            if (Objective.isPressed())
+            {
                 state = 'o';
             }
+            else if (Keyboard.isPressed(KEY_ESCAPE))
+            {
+                state = 'm';
+            }
             break;
-        case 'o': // Objectives 
+        case 'o': // Objectives
 
             /**
              * @brief Basic cosmetics in the task bar
@@ -600,9 +617,25 @@ int main()
             LCD.SetFontColor(WHITE);
 
             Objective.render();
-            if(Objective.isPressed()){
+            if (Objective.isPressed())
+            {
                 state = 'g';
             }
+            break;
+        case 'm': // Pause menu
+            /* Render the world as a background */
+            background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+            for (int y = 0; y < GRID_Y; y++)
+            {
+                for (int x = 0; x < GRID_X; x++)
+                {
+                    world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+                }
+            }
+            /* Grey out the world */
+            greyOut->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+
+            // TODO Add buttons and functionality. Should be able to return to main menu, resume, or save and quit. Render buttons over normal world
             break;
         }
 
