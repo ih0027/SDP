@@ -1,4 +1,5 @@
 #include <ConveyorBelt.h>
+#include <FEHUtility.h>
 
 ConveyorBelt::ConveyorBelt()
 {
@@ -8,4 +9,124 @@ ConveyorBelt::ConveyorBelt()
     hitbox.width = 1;
     hitbox.height = 1;
     imageIndex = 0;
+}
+
+void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
+{
+    /* If an item is held try to move it */
+    if (heldItem)
+    {
+        moveCycles++;
+        /* Check if the item should be moved */
+        if (moveCycles > 2)
+        {
+            itemPosition++;
+            /* If the item would move on try to move it */
+            if (itemPosition > 20)
+            {
+                switch (imageIndex)
+                {
+                case 0:
+                    /* Check if the item can be recieved */
+                    if (above->canRecieve(3, heldItem))
+                    {
+                        /* If so pass it on */
+                        above->recieve(heldItem);
+                        heldItem = 0;
+                    }
+                    else
+                    {
+                        /* Else push it back to the end of the belt*/
+                        itemPosition = 20;
+                    }
+                    break;
+                case 2:
+                    /* Check if the item can be recieved */
+                    if (left->canRecieve(0, heldItem))
+                    {
+                        left->recieve(heldItem);
+                        heldItem = 0;
+                    }
+                    else
+                    {
+                        itemPosition = 20;
+                    }
+                    break;
+                case 4:
+                    /* Check if the item can be recieved */
+                    if (below->canRecieve(1, heldItem))
+                    {
+                        below->recieve(heldItem);
+                        heldItem = 0;
+                    }
+                    else
+                    {
+                        itemPosition = 20;
+                    }
+                    break;
+                case 6:
+                    /* Check if the item can be recieved */
+                    if (right->canRecieve(2, heldItem))
+                    {
+                        right->recieve(heldItem);
+                        heldItem = 0;
+                    }
+                    else
+                    {
+                        itemPosition = 20;
+                    }
+                    break;
+                }
+            }
+            moveCycles = 0;
+        }
+    }
+}
+
+void ConveyorBelt::recieve(int id)
+{
+    heldItem = id;
+    itemPosition = 0;
+}
+
+bool ConveyorBelt::canRecieve(int direction, int item)
+{
+    /* If an item is already held, another can't be accepted */
+    if (heldItem)
+    {
+        return false;
+    }
+    /* If the item is being passed to the back of the belt it can be accepted */
+    if ((direction == 0 && imageIndex == 2) || (direction == 1 && imageIndex == 0) || (direction == 2 && imageIndex == 6) || (direction == 3 && imageIndex == 4))
+    {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * @brief Renders the currently held item on the belt
+ * @author Isaac Hershhorn
+ * Written to allow belts to show items on them
+ */
+void ConveyorBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
+{
+    if (heldItem)
+    {
+        switch (imageIndex)
+        {
+        case 0:
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 10, 20 - itemPosition, camX, camY, camXPix, camYPix);
+            break;
+        case 2:
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition, 10, camX, camY, camXPix, camYPix);
+            break;
+        case 4:
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 10, itemPosition, camX, camY, camXPix, camYPix);
+            break;
+        case 6:
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 20 - itemPosition, 0, camX, camY, camXPix, camYPix);
+            break;
+        }
+    }
 }

@@ -77,10 +77,14 @@ public:
 
     /**
      * @brief A void that will always run after render
+     * @param camX The x position of the camera
+     * @param camY The y position of the camera
+     * @param camXPix The pixel x position of the camera
+     * @param camYPix The pixel y position of the camera
      * @author Isaac Hershhorn
      * Written to allow code to be added to render without altering render
      */
-    virtual void extraRender() {}
+    virtual void extraRender(int camX, int camY, int camXPix, int camYPix) {}
 
     /**
      * @brief Renders a preview of the sprite at the current mouse grid position
@@ -100,4 +104,12 @@ public:
      * Written sprites to be differentiated between 
      */
     virtual int id() = 0;
+
+    /**
+     * @brief A method for processing recieving an item
+     * @param id The id of the item being passed
+     * @author Isaac Hershhorn
+     * Written to allow sprites to easily and consistently recieve items
+     */
+    virtual void recieve(int id){}
 };

@@ -129,6 +129,6 @@ void Sprite::render(int x, int y, int xPix, int yPix)
     {
         /* Push the current image to the frame buffer */
         (*images[imageIndex]).Draw(renderx, rendery);
+        extraRender(x, y, xPix, yPix);
     }
-    extraRender();
 }
