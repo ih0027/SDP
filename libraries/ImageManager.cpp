@@ -1,4 +1,4 @@
-#include <imageManager.h>
+#include <ImageManager.h>
 
 using namespace std;
 
