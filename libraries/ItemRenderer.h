@@ -28,5 +28,3 @@ public:
     void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely);
 };
 
-/* An item rendered to be used for all item rendering */
-inline ItemRenderer itemRenderer;

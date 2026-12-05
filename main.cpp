@@ -9,6 +9,7 @@
 #include <Button.h>
 #include <Background.h>
 #include <ConveyorBelt.h>
+#include <Shared.h>
 
 // TODO Remove this
 #include <utils.cpp>

@@ -24,5 +24,3 @@ public:
     void fullLoad(FEHImage *array[SPRITE_MAX_IMAGES], std::string base);
 };
 
-/* Define an image manager to be used for all image management */
-inline ImageManager im;
