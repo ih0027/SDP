@@ -253,6 +253,7 @@ int main()
                 {
                     if (world[xPos][yPos]->overridable())
                     {
+                        lastPlaced = selectedItem->id();
                         selectedItem->place(cam, world);
                         mousePressedLast = true;
                         lastPlacedPose.x = xPos;
@@ -271,15 +272,12 @@ int main()
             {
                 selectedItem = new EmptySprite();
                 selectedItem->rotate(rotation);
-                lastPlaced = 0;
             }
             else if (Keyboard.isPressed(KEY_1))
             {
                 selectedItem = new ConveyorBelt();
                 selectedItem->rotate(rotation);
-                lastPlaced = 1;
             }
-
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
             Objective.render();
@@ -911,8 +909,10 @@ Sprite *preparePlace(int rotation, int lastPlaced)
     {
     case (0):
         newSprite = new EmptySprite();
+        break;
     case (1):
         newSprite = new ConveyorBelt();
+        break; 
     }
     newSprite->rotate(rotation);
     return newSprite;

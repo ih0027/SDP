@@ -41,4 +41,8 @@ public:
     void render(int x, int y, int xPix, int yPix) {}
 
     void preview(Camera cam) {}
+
+    int id(){
+        return 0;
+    }
 };

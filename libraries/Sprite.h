@@ -87,9 +87,17 @@ public:
      * @param cam The camera
      * @author Isaac Hershhorn
      * Written to allow Sprites to be easily and consistently previewed
-     * @note Expects sprites to be ordered as [..., current Sprite, preview of current sprites, ...]
+     * @note Expects sprites to be ordered as [..., current Sprite, preview of current sprite, ...]
      */
     virtual void preview(Camera cam);
 
     virtual void place(Camera cam, Sprite *world[GRID_X][GRID_Y]);
+
+    /**
+     * @brief Returns the id of the sprite
+     * @returns The id of the sprite
+     * @author Isaac Hershhorn
+     * Written sprites to be differentiated between 
+     */
+    virtual int id() = 0;
 };

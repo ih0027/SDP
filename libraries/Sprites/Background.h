@@ -25,4 +25,8 @@ public:
      * Written to make backgrounds able to be handled like a normal sprite
      */
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
+
+    int id(){
+        return -1;
+    }
 };
