@@ -810,8 +810,8 @@ int menu()
                     LCD.FillRectangle(80, 8,LCD_WIDTH / 2 + 4 , LCD_HEIGHT / 3 + 31);
                     LCD.FillRectangle(80, 128,LCD_WIDTH / 2 + 4, LCD_HEIGHT / 3 + 31);
 
-                    LoadGame->Draw(82, 10);
-                    NewGame->Draw(82, 130);
+                    LoadGame->Draw(82, 130);
+                    NewGame->Draw(82, 10);
                     updateScreen();
                     if (load.isPressed() && canPress)
                     {
