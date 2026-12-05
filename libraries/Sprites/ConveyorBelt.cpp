@@ -22,7 +22,7 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
         {
             itemPosition++;
             /* If the item would move on try to move it */
-            if (itemPosition > 20)
+            if (itemPosition > 19)
             {
                 switch (imageIndex)
                 {
@@ -37,7 +37,7 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
                     else
                     {
                         /* Else push it back to the end of the belt*/
-                        itemPosition = 20;
+                        itemPosition = 19;
                     }
                     break;
                 case 2:
@@ -49,7 +49,7 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
                     }
                     else
                     {
-                        itemPosition = 20;
+                        itemPosition = 19;
                     }
                     break;
                 case 4:
@@ -61,7 +61,7 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
                     }
                     else
                     {
-                        itemPosition = 20;
+                        itemPosition = 19;
                     }
                     break;
                 case 6:
@@ -73,7 +73,7 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
                     }
                     else
                     {
-                        itemPosition = 20;
+                        itemPosition = 19;
                     }
                     break;
                 }
@@ -97,7 +97,7 @@ bool ConveyorBelt::canRecieve(int direction, int item)
         return false;
     }
     /* If the item is being passed to the back of the belt it can be accepted */
-    if ((direction == 0 && imageIndex == 2) || (direction == 1 && imageIndex == 0) || (direction == 2 && imageIndex == 6) || (direction == 3 && imageIndex == 4))
+    if ((direction == 0 && imageIndex == 2) || (direction == 1 && imageIndex == 4) || (direction == 2 && imageIndex == 6) || (direction == 3 && imageIndex == 0))
     {
         return true;
     }
@@ -116,16 +116,16 @@ void ConveyorBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
         switch (imageIndex)
         {
         case 0:
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 10, 20 - itemPosition, camX, camY, camXPix, camYPix);
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, 15 - itemPosition, camX, camY, camXPix, camYPix);
             break;
         case 2:
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition, 10, camX, camY, camXPix, camYPix);
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 15 - itemPosition, 5, camX, camY, camXPix, camYPix);
             break;
         case 4:
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 10, itemPosition, camX, camY, camXPix, camYPix);
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, itemPosition-5, camX, camY, camXPix, camYPix);
             break;
         case 6:
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 20 - itemPosition, 0, camX, camY, camXPix, camYPix);
+            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition-5, 5, camX, camY, camXPix, camYPix);
             break;
         }
     }

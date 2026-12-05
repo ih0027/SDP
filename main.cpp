@@ -214,9 +214,20 @@ int main()
                     }
                     // Update and render all sprites
                     world[x][y]->update(above, below, left, right);
+                }
+            }
+
+            /* Render all sprites in the world array */
+            for (int y = 0; y < GRID_Y; y++)
+            {
+                for (int x = 0; x < GRID_X; x++)
+                {
                     world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
                 }
             }
+
+            /* Render queued items */
+            itemRenderer.blitz();
 
             /* Process player input */
             cam.CameraPan();
@@ -239,6 +250,15 @@ int main()
             else
             {
                 rPressedLast = false;
+            }
+            // TODO REmove
+            if (Keyboard.isPressed(KEY_Y))
+            {
+                int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                xPos = xPos / GRID_SIZE;
+                int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                yPos = yPos / GRID_SIZE;
+                world[xPos][yPos]->recieve(1);
             }
             /* Place logic */
             if (screenTouched)
@@ -912,7 +932,7 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case (1):
         newSprite = new ConveyorBelt();
-        break; 
+        break;
     }
     newSprite->rotate(rotation);
     return newSprite;
