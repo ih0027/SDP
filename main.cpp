@@ -63,6 +63,24 @@ struct
     int height, width;
 } typedef Box;
 
+/**
+ * @brief class that represents the camera movement
+ * @author Brady Parker
+ */
+class Camera
+{
+public:
+    /*Variables for moving the camera*/
+    int PanX = 0;
+    int PanY = 0;
+    int CamMovement = 10;
+    int xPix = 0;
+    int yPix = 0;
+
+    /*Function that takes the variables and moves the camera */
+    void CameraPan();
+};
+
 /* Define abstract classes used in the code */
 /**
  * @brief An abstract class to manage all sprites that will be displayed to the screen. Will be inherited by all objects that will need to be rendered.
@@ -115,12 +133,88 @@ public:
 
     /**
      * @brief A base template that allows the placer to check if sprites can be overridden
-     * @returns Whether the sprite can be overridden 
+     * @returns Whether the sprite can be overridden
      * @author Isaac Hershhorn
-     * Written to allow checking for whether a sprite can be overridden for placing 
+     * Written to allow checking for whether a sprite can be overridden for placing
      */
-    virtual bool overridable(){
+    virtual bool overridable()
+    {
         return true;
+    }
+
+    /**
+     * @brief Rotates the sprite 90 degrees counter clockwise or sets its rotation
+     * @param set The rotation to set the sprite to; 1 is up, 2 is left, 3 is down, 4 is down.
+     * @author Isaac Hershhorn
+     * Written to allow sprites to be easily and consistently rotated
+     * @note Requires sprite images to be ordered as [up, tup, left, tleft, down, tdown, right, tright]
+     */
+    virtual void rotate(int set = -1)
+    {
+        switch (set)
+        {
+        case 1:
+            imageIndex = 0;
+            break;
+        case 2:
+            imageIndex = 3;
+            break;
+        case 3:
+            imageIndex = 5;
+            break;
+        case 4:
+            imageIndex = 7;
+            break;
+        default:
+            imageIndex++;
+            imageIndex++;
+            if (imageIndex > 7)
+            {
+                imageIndex = 0;
+            }
+        }
+    }
+
+    /**
+     * @brief A void that will always run after render
+     * @author Isaac Hershhorn
+     * Written to allow code to be added to render without altering render
+     */
+    virtual void extraRender() {}
+
+    /**
+     * @brief Renders a preview of the sprite at the current mouse grid position
+     * @param cam The camera
+     * @author Isaac Hershhorn
+     * Written to allow Sprites to be easily and consistently previewed
+     * @note Expects sprites to be ordered as [..., current Sprite, preview of current sprites, ...]
+     */
+    virtual void preview(Camera cam)
+    {
+        /* Calculate the grid position of the cursor */
+        int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+        xPos = xPos / GRID_SIZE;
+        int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+        yPos = yPos / GRID_SIZE;
+
+        /* Display the preview */
+        imageIndex++;
+        setPose(xPos, yPos);
+        render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+        imageIndex--;
+    }
+
+    virtual void place(Camera cam, Sprite *world[GRID_X][GRID_Y])
+    {
+        /* Calculate the grid position of the cursor */
+        int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+        xPos = xPos / GRID_SIZE;
+        int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+        yPos = yPos / GRID_SIZE;
+
+        /* Place current sprite at those grid coordinates */
+        world[xPos][yPos] = this;
+        cout << imageIndex;
     }
 };
 
@@ -188,6 +282,8 @@ public:
      * Written to allow empty sprites to not render, improving performace
      */
     void render(int x, int y, int xPix, int yPix) {}
+
+    void preview(Camera cam) {}
 };
 
 /**
@@ -201,8 +297,15 @@ private:
 public:
     ConveyorBelt()
     {
-        im.load(images, {""});
+        im.load(images, {"BeltUp.png", "BeltTransUp.png", "BeltLeft.png", "BeltTransLeft.png", "BeltDown.png", "BeltTransDown.png", "BeltRight.png", "BeltTransRight.png"});
+        hitbox.pose.x = 0;
+        hitbox.pose.y = 0;
+        hitbox.width = 1;
+        hitbox.height = 1;
+        imageIndex = 0;
     }
+
+    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
 
 class Test : public Sprite
@@ -303,24 +406,6 @@ public:
 static ItemRenderer itemRenderer = ItemRenderer();
 
 /**
- * @brief class that represents the camera movement
- * @author Brady Parker
- */
-class Camera
-{
-public:
-    /*Variables for moving the camera*/
-    int PanX = 0;
-    int PanY = 0;
-    int CamMovement = 10;
-    int xPix = 0;
-    int yPix = 0;
-
-    /*Function that takes the variables and moves the camera */
-    void CameraPan();
-};
-
-/**
  * @brief Class to create buttons for menus
  * @author Isaac Hershhorn
  * Written to allow buttons to be easily created and used
@@ -390,6 +475,9 @@ int MaterialsRecyled();
 void clickerOB();
 void place();
 
+/* Stores the currently selected sprite to place */
+Sprite *selectedItem = new ConveyorBelt();
+
 /* Main program */
 int main()
 {
@@ -402,6 +490,7 @@ int main()
     Sprite *right = new EmptySprite();
     Camera cam;
     bool quit = false;
+    bool rPressedLast = false, mousePressedLast = false;
     char state = 'g';
 
     LoadStats();
@@ -551,6 +640,49 @@ int main()
             /* Process player input */
             cam.CameraPan();
             // TODO Process player input for placing items and for pause menu
+            selectedItem->preview(cam);
+            /* Rotate logic */
+            if (Keyboard.isPressed(KEY_R))
+            {
+                if (!rPressedLast)
+                {
+                    selectedItem->rotate();
+                    rPressedLast = true;
+                }
+            }
+            else
+            {
+                rPressedLast = false;
+            }
+            /* Place logic */
+            if (screenTouched)
+            {
+                if (!mousePressedLast)
+                {
+                    /* Calculate the grid position of the cursor */
+                    int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                    xPos = xPos / GRID_SIZE;
+                    int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                    yPos = yPos / GRID_SIZE;
+                    if (world[xPos][yPos]->overridable())
+                    {
+                        selectedItem->place(cam, world);
+                        selectedItem = new ConveyorBelt();
+                        mousePressedLast = true;
+                    }
+                }
+            }
+            else
+            {
+                mousePressedLast = false;
+            }
+
+            /* Update selectedItem */
+            if(Keyboard.isPressed(KEY_0)){
+                selectedItem = new EmptySprite();
+            } else if (Keyboard.isPressed(KEY_1)){
+                selectedItem = new ConveyorBelt();
+            }
 
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
@@ -967,6 +1099,7 @@ void Sprite::render(int x, int y, int xPix, int yPix)
         /* Push the current image to the frame buffer */
         (*images[imageIndex]).Draw(renderx, rendery);
     }
+    extraRender();
 }
 
 /* FEH Image Manager Function Definitions */
