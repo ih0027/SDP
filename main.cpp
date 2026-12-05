@@ -72,53 +72,7 @@ public:
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 };
 
-/**
- * @brief A class to be used for rendering items
- * @author Isaac Hershhorn
- * Written to allow items to be easily and consistently rendered
- */
-class ItemRenderer
-{
-private:
-    // The number of item types that exist
-    static const int numItems = 0;
-    // An array of images that contains the image for each item
-    FEHImage *images[numItems]; // TODO update based on final number of items
-    // A string that has the name of each item
-    string items[numItems] = {};
-    // The dimensions of an item
-    int width = 10, height = 10;
 
-public:
-    /** TODO add comment */
-    ItemRenderer()
-    {
-        // Loads all images into images array
-        for (int i = 0; i < numItems; i++)
-        {
-            images[i] = im.get(items[i]);
-        }
-    }
-
-    /** Add comment */
-    void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely)
-    {
-        /* Convert grid coordinates to pixel coordinates */
-        int renderx = (gridx - camGridx) * GRID_SIZE + subgridx - camPixelx;
-        int rendery = (gridy - camGridy) * GRID_SIZE + subgridy - camPixely;
-        int w = width * GRID_SIZE;
-        int h = height * GRID_SIZE;
-        /* Don't render if fully off screen */
-        if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
-        {
-            /* Push the current image to the frame buffer */
-            (*images[id]).Draw(renderx, rendery);
-        }
-    }
-};
-
-/* A static item rendered to be used for all item rendering */
-static ItemRenderer itemRenderer = ItemRenderer();
 
 /**
  * @brief Class to create buttons for menus
