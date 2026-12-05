@@ -10,13 +10,13 @@ void Sprite::rotate(int set)
         imageIndex = 0;
         break;
     case 2:
-        imageIndex = 3;
+        imageIndex = 2;
         break;
     case 3:
-        imageIndex = 5;
+        imageIndex = 4;
         break;
     case 4:
-        imageIndex = 7;
+        imageIndex = 6;
         break;
     default:
         imageIndex++;
