@@ -3,7 +3,7 @@
 
 LeftCurvedBelt::LeftCurvedBelt()
 {
-    im.fullLoad(images, "LeftCurveBelt");
+    im.fullLoad(images, "RightCurveBelt");
     hitbox.pose.x = 0;
     hitbox.pose.y = 0;
     hitbox.width = 1;
@@ -97,7 +97,7 @@ bool LeftCurvedBelt::canRecieve(int direction, int item)
         return false;
     }
     /* If the item is being passed to the back of the belt it can be accepted */
-    if ((direction == 0 && imageIndex == 0) || (direction == 1 && imageIndex == 2) || (direction == 2 && imageIndex == 4) || (direction == 3 && imageIndex == 6))
+    if ((direction == 0 && imageIndex == 4) || (direction == 1 && imageIndex == 6) || (direction == 2 && imageIndex == 0) || (direction == 3 && imageIndex == 2))
     {
         return true;
     }
@@ -116,31 +116,43 @@ void LeftCurvedBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
         switch (imageIndex)
         {
         case 0:
-            if(itemPosition < 10){
-                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 15 - itemPosition, 5, camX, camY, camXPix, camYPix);
-            }else{
+            if (itemPosition < 10)
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition-5, 5, camX, camY, camXPix, camYPix);
+            }
+            else
+            {
                 itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, 15 - itemPosition, camX, camY, camXPix, camYPix);
             }
             break;
         case 2:
-            if(itemPosition < 10){
-                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, itemPosition-5, camX, camY, camXPix, camYPix);
-            }else{
+            if (itemPosition < 10)
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, 15 - itemPosition, camX, camY, camXPix, camYPix);
+            }
+            else
+            {
                 itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 15 - itemPosition, 5, camX, camY, camXPix, camYPix);
             }
             break;
         case 4:
-            if(itemPosition < 10){
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition-5, 5, camX, camY, camXPix, camYPix);
-            }else{
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, itemPosition-5, camX, camY, camXPix, camYPix);
+            if (itemPosition < 10)
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 15 - itemPosition, 5, camX, camY, camXPix, camYPix);
+            }
+            else
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, itemPosition - 5, camX, camY, camXPix, camYPix);
             }
             break;
         case 6:
-            if(itemPosition < 10){
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, 15-itemPosition, camX, camY, camXPix, camYPix);
-            }else{
-            itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition-5, 5, camX, camY, camXPix, camYPix);
+            if (itemPosition < 10)
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, 5, itemPosition - 5, camX, camY, camXPix, camYPix);
+            }
+            else
+            {
+                itemRenderer.render(heldItem, hitbox.pose.x, hitbox.pose.y, itemPosition - 5, 5, camX, camY, camXPix, camYPix);
             }
             break;
         }
