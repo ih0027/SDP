@@ -68,7 +68,7 @@ public:
 
     /**
      * @brief Rotates the sprite 90 degrees counter clockwise or sets its rotation
-     * @param set The rotation to set the sprite to; 1 is up, 2 is left, 3 is down, 4 is down.
+     * @param set The rotation to set the sprite to; 1 is up, 2 is left, 3 is down, 4 is right.
      * @author Isaac Hershhorn
      * Written to allow sprites to be easily and consistently rotated
      * @note Requires sprite images to be ordered as [up, tup, left, tleft, down, tdown, right, tright]
@@ -112,4 +112,6 @@ public:
      * Written to allow sprites to easily and consistently recieve items
      */
     virtual void recieve(int id){}
+
+    virtual ~Sprite() = default;
 };
