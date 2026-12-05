@@ -2,7 +2,7 @@ CC = g++
 CPPFLAGS = -MMD -MP -Os -DOBJC_OLD_DISPATCH_PROTOTYPES -g
 CXXFLAGS = -std=c++14
 IGNORED_WARNINGS = -w
-INC_DIRS = -I. -I.. -I../libraries
+INC_DIRS = -I. -I.. -I../libraries -I../libraries/Sprites
 #if new libraries are added, add them here
 OBJS = FEHLCD.o FEHRandom.o FEHSD.o tigr.o FEHUtility.o FEHImages.o FEHKeyboard.o FEHSound.o
 
