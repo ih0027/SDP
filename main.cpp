@@ -677,9 +677,12 @@ int main()
             }
 
             /* Update selectedItem */
-            if(Keyboard.isPressed(KEY_0)){
+            if (Keyboard.isPressed(KEY_0))
+            {
                 selectedItem = new EmptySprite();
-            } else if (Keyboard.isPressed(KEY_1)){
+            }
+            else if (Keyboard.isPressed(KEY_1))
+            {
                 selectedItem = new ConveyorBelt();
             }
 
@@ -763,15 +766,15 @@ int main()
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
-            if(Increment1.isPressed())
+            if (Increment1.isPressed())
             {
                 ObjectivesDone();
             }
-            else if(Increment2.isPressed())
+            else if (Increment2.isPressed())
             {
                 ObjectivesDone();
             }
-            else if(Increment3.isPressed())
+            else if (Increment3.isPressed())
             {
                 ObjectivesDone();
             }
@@ -809,7 +812,7 @@ int main()
             drop17.falling();
             drop18.acceleration(1.0 / FPS);
             drop18.falling();
-            LOGO->Draw(0,-20);
+            LOGO->Draw(0, -20);
             Pause1MM.render();
             Pause2R.render();
             Pause3SQ.render();
@@ -826,7 +829,7 @@ int main()
             }
             else if (Pause3SQ.isPressed())
             {
-                //save game 
+                // save game
                 SaveStats();
                 quit = true;
             }
