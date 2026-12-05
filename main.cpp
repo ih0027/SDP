@@ -63,9 +63,12 @@ Sprite *preparePlace(int rotation, int lastPlaced);
 /* Stores the currently selected sprite to place */
 Sprite *selectedItem = new ConveyorBelt();
 
-void randomImagePlacement(FEHImage *image, int amountplace, Camera cam);
+void randomImagePlacementTrash(FEHImage *image, int amountplace, Camera cam);
+void randomImagePlacementFactory(FEHImage *image, int amountplace, Camera cam);
 int trashX[10];
 int trashY[10];
+int factoryx[10];
+int factoryy[10];
 
 /* Main program */
 int main()
@@ -90,7 +93,7 @@ int main()
 
     LoadStats();
     sessionStart = TimeNow();
-        int goalvar1, goalvar2, goalvar3;
+    int goalvar1, goalvar2, goalvar3;
     for (int i = 0; i < 1; i++)
     {
         goalvar1 = Random.RandInt();
@@ -120,6 +123,12 @@ int main()
     {
         trashX[i] = Random.RandInt() % GRID_X;
         trashY[i] = Random.RandInt() % GRID_Y;
+    }
+
+    for(int i = 0; i < 3; i++)
+    {
+        factoryx[i] = Random.RandInt() % GRID_X;
+        factoryy[i] = Random.RandInt() % GRID_Y;
     }
 
     LCD.SetBackgroundColor(GREEN);
@@ -164,6 +173,7 @@ int main()
     Button Increment2 = Button(190, 140, 20, 20, RED, "", BLACK, true, BLACK);
     Button Increment3 = Button(190, 210, 20, 20, RED, "", BLACK, true, BLACK);
     FEHImage *Trash = im.get("landf.png");
+    FEHImage *Factory = im.get("Designer (8).png");
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
     FEHImage *Fill = im.get("landf.png");
@@ -190,7 +200,7 @@ int main()
         {
         case 'g': // Game
             background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
-            randomImagePlacement(Trash, goalvar2, cam);
+            //calls the lanfills to be randomly placeed in the map
             /* Process all updates from the world */
             for (int y = 0; y < GRID_Y; y++)
             {
@@ -448,6 +458,8 @@ int main()
             {
                 state = 'm';
             }
+            randomImagePlacementTrash(Trash, goalvar2, cam);
+            randomImagePlacementFactory(Factory, 3, cam);
             break;
         case 'o': // Objectives
 
@@ -612,11 +624,13 @@ int main()
 /* Function definitions */
 /** 
  * @brief finds a random position in the map to draw an object
+ * @param image lets you input an image and place it around the map
  * @param amountplace find how many are generated and places that many 
+ * @param Cam stores the image in the arrays and lets it move around with the map
  * @author Brady Parker 
  * This uses divisions to find the remainder to make sure it will be located in the map then places it at those x and y cords
  */
-void randomImagePlacement(FEHImage *image, int amountplace, Camera cam)
+void randomImagePlacementTrash(FEHImage *image, int amountplace, Camera cam)
 {
     int x, y;
     for(int i = 0; i < amountplace; i++)
@@ -625,6 +639,16 @@ void randomImagePlacement(FEHImage *image, int amountplace, Camera cam)
         y = (trashY[i] - cam.PanY) * GRID_SIZE - cam.yPix;
 
         image->Draw(x, y);
+    }
+}
+void randomImagePlacementFactory(FEHImage *image, int amountplace, Camera cam)
+{
+    int x, y;
+    for(int i = 0; i < amountplace; i++)
+    {
+        x = (factoryx[i] - cam.PanX) * GRID_SIZE - cam.xPix;
+        y = (factoryy[i] - cam.PanY) * GRID_SIZE - cam.yPix;
+        image->Draw(x,y);
     }
 }
 
