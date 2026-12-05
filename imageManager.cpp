@@ -33,7 +33,7 @@ public:
         if (images.find(image) == images.end())
         {
             images[image] = FEHImage();
-            images[image].Open(image.c_str());
+            images[image].Open(("assets/"+image).c_str());
         }
 
         /* Return the pointer to the requested image */
