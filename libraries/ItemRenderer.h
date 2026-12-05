@@ -1,4 +1,5 @@
 #pragma once
+
 #include <FEHImages.h>
 #include <ImageManager.h>
 

@@ -4,6 +4,7 @@
 #include <FEHImages.h>
 #include <structs.h>
 #include <Camera.h>
+#include <ImageManager.h>
 
 /**
  * @brief An abstract class to manage all sprites that will be displayed to the screen. Will be inherited by all objects that will need to be rendered.

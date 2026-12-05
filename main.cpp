@@ -6,6 +6,9 @@
 #include <Camera.h>
 #include <Sprite.h>
 #include <EmptySprite.h>
+#include <Button.h>
+#include <Background.h>
+#include <ConveyorBelt.h>
 
 // TODO Remove this
 #include <utils.cpp>
@@ -17,93 +20,6 @@ FPSLog fps;
 using namespace std;
 
 
-/**
- * @brief Stuff
- */
-class ConveyorBelt : public Sprite
-{
-private:
-    int heldItem = 0;
-
-public:
-    ConveyorBelt()
-    {
-        im.fullLoad(images, "Belt");
-        hitbox.pose.x = 0;
-        hitbox.pose.y = 0;
-        hitbox.width = 1;
-        hitbox.height = 1;
-        imageIndex = 0;
-    }
-
-    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
-};
-
-/**
- * @brief A class to represent a background
- * @author Isaac Hershhorn
- * Written to allow backgrounds to be represented with the same sprite base class as most other displayed objects
- */
-class Background : public Sprite
-{
-public:
-    /**
-     * @brief Initializes a new background
-     * @param imageName The name of the image the background should display
-     * @author Isaac Hershhorn
-     * Written to allow backgrounds to be easily created
-     */
-    Background(string imageName)
-    {
-        hitbox.pose.x = 0;
-        hitbox.pose.y = 0;
-        hitbox.width = 100;
-        hitbox.height = 100;
-        images[0] = im.get(imageName);
-        imageIndex = 0;
-    }
-
-    /**
-     * @brief Updates a background by doing nothing
-     * @param all Unused parameters for compatability
-     * @author Isaac Hershhorn
-     * Written to make backgrounds able to be handled like a normal sprite
-     */
-    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
-};
-
-
-
-/**
- * @brief Class to create buttons for menus
- * @author Isaac Hershhorn
- * Written to allow buttons to be easily created and used
- */
-class Button
-{
-private:
-    // The color of the button and the text
-    unsigned int buttonColor, textColor, borderColor;
-    // The text for the button to display
-    char text[40];
-    // Parameters that store button position and dimensions
-    int x, y, width, height;
-    // Stores whether the button is filled in
-    bool fill;
-    // Stores the last time of the last time the button was pressed for debounce
-    float lastPressedTime = 0;
-    // Stores whether the utton should have debounce
-    bool doDebounce;
-    // Stores whether the button was pressed the last cycle so that a button cannot be pressed consecutively
-    bool lastPressed;
-
-public:
-    Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor = 0xabcfff, bool doDebounce = true);
-    bool isPressed(bool allowSingleClickRepeat = false, bool refresh = false);
-    void render();
-    void setPosition(int x, int y);
-    void setDimensions(int width, int height);
-};
 
 /* Declare functions used in the code */
 void startFrame();
@@ -641,124 +557,7 @@ void Imagefall::falling()
 }
 
 
-/* Button function definitions */
-/**
- * @brief Creates a button
- * @param x The x pixel position of the button
- * @param y The y pixel position of the button
- * @param width The width in pixels of the button
- * @param height The height in pixels of the button
- * @param buttonColor The color of the button
- * @param text The text contents of the button
- * @param textColor The color of the text
- * @param fill Whether to fill the button in when rendering
- * @param borderColor The color of the button's border. The same as the color of the button by default.
- * @param doDebounce Whether to have debounce on the button
- * @return A new button
- * @author Isaac Hershhorn
- * Written to allow buttons to be easily created
- */
-Button::Button(int x, int y, int width, int height, unsigned int buttonColor, char text[], unsigned int textColor, bool fill, unsigned int borderColor, bool doDebounce)
-{
-    this->x = x;
-    this->y = y;
-    this->width = width;
-    this->height = height;
-    this->buttonColor = buttonColor;
-    strcpy(this->text, text);
-    this->textColor = textColor;
-    this->fill = fill;
-    this->doDebounce = doDebounce;
-    if (borderColor != 0xabcfff)
-    {
-        this->borderColor = borderColor;
-    }
-    else
-    {
-        this->borderColor = buttonColor;
-    }
-}
 
-/**
- * @brief Returns if the button is currently clicked
- * @param refresh Whether to refresh the screen when checking
- * @return Whether the button is clicked
- * @author Isaac Hershhorn
- * Written to allow buttons to easily check if they are clicked
- */
-bool Button::isPressed(bool allowSingleClickRepeat, bool refresh)
-{
-    // Update the screen if requested
-    if (refresh)
-    {
-        screenTouched = LCD.Touch(&mouseX, &mouseY);
-    }
-    // Check for debounce
-    if (doDebounce && TimeNow() - lastPressedTime < BUTTON_DEBOUNCE)
-    {
-        return false;
-    }
-    if (screenTouched)
-    {
-        // Check if the user is still holding down the mouse after pressing the button and whether that should be allowed to be a new press
-        if (!allowSingleClickRepeat && lastPressed)
-        {
-            return false;
-        }
-        if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height)
-        {
-            lastPressedTime = TimeNow();
-            lastPressed = true;
-            return true;
-        }
-    }
-    lastPressed = false;
-    return false;
-}
-
-/**
- * @brief Draws the button to the screen buffer
- * @author Isaac Hershhorn
- * Written to allow buttons to be easily rendered
- */
-void Button::render()
-{
-    LCD.SetFontColor(buttonColor);
-    if (fill)
-    {
-        LCD.FillRectangle(x, y, width, height);
-    }
-    LCD.SetFontColor(borderColor);
-    LCD.DrawRectangle(x, y, width, height);
-    LCD.SetFontColor(textColor);
-    LCD.WriteAt(text, x, y);
-}
-
-/**
- * @brief Sets the x and y of the button
- * @param x The new x position
- * @param y The new y position
- * @author Isaac Hershhorn
- * Written to allow the position of buttons to be easily set
- */
-void Button::setPosition(int x, int y)
-{
-    this->x = x;
-    this->y = y;
-}
-
-/**
- * @brief Sets the width and height of the button
- * @param width The new width of the button
- * @param height The new height of the button
- * @author Isaac Hershhorn
- * Written to allow the dimensions of buttons to be easily set
- */
-void Button::setDimensions(int width, int height)
-{
-    this->width = width;
-    this->height = height;
-}
 
 /* Other function definitions */
 /**
