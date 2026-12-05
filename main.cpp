@@ -63,6 +63,10 @@ Sprite *preparePlace(int rotation, int lastPlaced);
 /* Stores the currently selected sprite to place */
 Sprite *selectedItem = new ConveyorBelt();
 
+void randomImagePlacement(FEHImage *image, int amountplace, Camera cam);
+int trashX[10];
+int trashY[10];
+
 /* Main program */
 int main()
 {
@@ -86,6 +90,37 @@ int main()
 
     LoadStats();
     sessionStart = TimeNow();
+        int goalvar1, goalvar2, goalvar3;
+    for (int i = 0; i < 1; i++)
+    {
+        goalvar1 = Random.RandInt();
+        while (goalvar1 < 20 || goalvar1 > 60)
+        {
+            goalvar1 = Random.RandInt();
+        }
+    }
+    for (int i = 0; i < 1; i++)
+    {
+        goalvar2 = Random.RandInt();
+        while (goalvar2 < 5 || goalvar2 > 8)
+        {
+            goalvar2 = Random.RandInt();
+        }
+    }
+    for (int i = 0; i < 1; i++)
+    {
+        goalvar3 = Random.RandInt();
+        while (goalvar3 < 10 || goalvar3 > 30)
+        {
+            goalvar3 = Random.RandInt();
+        }
+    }
+
+    for(int i = 0; i < goalvar2; i++)
+    {
+        trashX[i] = Random.RandInt() % GRID_X;
+        trashY[i] = Random.RandInt() % GRID_Y;
+    }
 
     LCD.SetBackgroundColor(GREEN);
 
@@ -128,6 +163,7 @@ int main()
     Button Increment1 = Button(190, 70, 20, 20, RED, "", BLACK, true, BLACK);
     Button Increment2 = Button(190, 140, 20, 20, RED, "", BLACK, true, BLACK);
     Button Increment3 = Button(190, 210, 20, 20, RED, "", BLACK, true, BLACK);
+    FEHImage *Trash = im.get("landf.png");
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
     FEHImage *Fill = im.get("landf.png");
@@ -145,31 +181,6 @@ int main()
     LCD.SetFontScale(1);
     Sprite *background = new Background("Desert2000.png");
     Sprite *greyOut = new Background("GreyOut.png");
-    int goalvar1, goalvar2, goalvar3;
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar1 = Random.RandInt();
-        while (goalvar1 < 20 || goalvar1 > 60)
-        {
-            goalvar1 = Random.RandInt();
-        }
-    }
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar2 = Random.RandInt();
-        while (goalvar2 < 2 || goalvar2 > 5)
-        {
-            goalvar2 = Random.RandInt();
-        }
-    }
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar3 = Random.RandInt();
-        while (goalvar3 < 10 || goalvar3 > 30)
-        {
-            goalvar3 = Random.RandInt();
-        }
-    }
 
     /* Main loop */
     while (!quit)
@@ -179,6 +190,7 @@ int main()
         {
         case 'g': // Game
             background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+            randomImagePlacement(Trash, goalvar2, cam);
             /* Process all updates from the world */
             for (int y = 0; y < GRID_Y; y++)
             {
@@ -598,6 +610,24 @@ int main()
 }
 
 /* Function definitions */
+/** 
+ * @brief finds a random position in the map to draw an object
+ * @param amountplace find how many are generated and places that many 
+ * @author Brady Parker 
+ * This uses divisions to find the remainder to make sure it will be located in the map then places it at those x and y cords
+ */
+void randomImagePlacement(FEHImage *image, int amountplace, Camera cam)
+{
+    int x, y;
+    for(int i = 0; i < amountplace; i++)
+    {
+        x = (trashX[i] - cam.PanX) * GRID_SIZE - cam.xPix;
+        y = (trashY[i] - cam.PanY) * GRID_SIZE - cam.yPix;
+
+        image->Draw(x, y);
+    }
+}
+
 /**
  * @brief creates a button that can be pressed and counts how many times
  * @author Brady Parker
