@@ -691,15 +691,21 @@ int menu()
     Imagefall drop8(p, 20, bottle, 225);
     Imagefall drop9(m, 20, bottle, 90);
     Imagefall drop10(290, 20, bottle, 180);
-
-    int width = LCD_WIDTH / 3 + 30;
-    Button play = Button(10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "   Play", BLACK, true, BLACK);
-    Button stats = Button(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "   Stats", BLACK, true, BLACK);
-    Button instructions = Button(10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "How to play", BLACK, true, BLACK);
-    Button credits = Button(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3, width, LCD_HEIGHT / 4, SILVER, "  Credits", BLACK, true, BLACK);
+    int width = LCD_WIDTH / 3 + 12;
+    Button play = Button(10+7, 1 * LCD_HEIGHT / 3 + 14, width, LCD_HEIGHT / 4 - 10, SILVER, "   Play", BLACK, true, BLACK);
+    Button stats = Button(LCD_WIDTH / 2 + 17, 1 * LCD_HEIGHT / 3 + 14, width, LCD_HEIGHT / 4 - 10, SILVER, "   Stats", BLACK, true, BLACK);
+    Button instructions = Button(20, 2 * LCD_HEIGHT / 3 + 18, width, LCD_HEIGHT / 4 - 23, SILVER, "How to", BLACK, true, BLACK);
+    Button credits = Button(LCD_WIDTH / 2 + 20, 2 * LCD_HEIGHT / 3 + 18, width, LCD_HEIGHT / 4 - 23, SILVER, "  Credits", BLACK, true, BLACK);
     ;
-    Button newGame = Button(LCD_WIDTH / 4, 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "  New Game", BLACK, true, BLACK);
-    Button load = Button(LCD_WIDTH / 4, LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2, LCD_HEIGHT / 3, SILVER, "  Load Game", BLACK, true, BLACK);
+    Button newGame = Button(LCD_WIDTH / 4 + 4, 10, LCD_WIDTH / 2 - 2 , LCD_HEIGHT / 3 + 20, SILVER, "  New Game", BLACK, true, BLACK);
+    Button load = Button(LCD_WIDTH / 4 + 4 , LCD_HEIGHT / 2 + 10, LCD_WIDTH / 2 - 2, LCD_HEIGHT / 3 + 20, SILVER, "  Load Game", BLACK, true, BLACK);
+    FEHImage *STATS = im.get("Stats.png");
+    FEHImage *PLAY = im.get("Play.png");
+    FEHImage *Credit = im.get("Designer (2).png");
+    FEHImage *HTP = im.get("Designer (1) (1).png");
+    FEHImage *Refact = im.get("REfactory.png");
+    FEHImage *LoadGame = im.get("LoadGame.png");
+    FEHImage *NewGame = im.get("NewGame.png");
 
     while (true)
     {
@@ -743,15 +749,21 @@ int menu()
              */
             LCD.SetFontScale(2);
             LCD.SetFontColor(BLACK);
-            LCD.WriteAt("REFACTORY", 55, 0);
+            LCD.WriteAt("", 55, 0);
             LCD.SetFontScale(1.992);
             LCD.SetFontColor(WHITE);
-            LCD.WriteAt("REFACTORY", 62, 2);
+            LCD.WriteAt("", 62, 2);
             LCD.SetFontScale(1);
             play.render();
             stats.render();
             instructions.render();
             credits.render();
+            Refact->Draw(0,-60);
+            STATS->Draw(LCD_WIDTH / 2 + 10, 1 * LCD_HEIGHT / 3);
+            PLAY->Draw(10, 1 * LCD_HEIGHT / 3);
+            Credit->Draw(LCD_WIDTH / 2 + 10, 2 * LCD_HEIGHT / 3);
+            HTP->Draw(10, 2 * LCD_HEIGHT / 3);
+
             if (play.isPressed())
             {
                 // Select between load game and new game
@@ -766,6 +778,12 @@ int menu()
                     background->Draw(0, 0);
                     load.render();
                     newGame.render();
+                    LCD.SetFontColor(PERU);
+                    LCD.FillRectangle(80, 8,LCD_WIDTH / 2 + 4 , LCD_HEIGHT / 3 + 31);
+                    LCD.FillRectangle(80, 128,LCD_WIDTH / 2 + 4, LCD_HEIGHT / 3 + 31);
+
+                    LoadGame->Draw(82, 10);
+                    NewGame->Draw(82, 130);
                     updateScreen();
                     if (load.isPressed() && canPress)
                     {
