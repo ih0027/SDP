@@ -116,7 +116,8 @@ int main()
      * sets showing the objectives to true, then calling it and activating inside the game if pressed
      */
     LCD.SetFontScale(.5);
-    Button Objective = Button(125, 0, 68, 20, SANDYBROWN, "GOALS", BLACK, true, BLACK);
+    Button Objective = Button(125, 0, 68, 30, SANDYBROWN, "GOALS", BLACK, true, BLACK);
+    FEHImage *Monkey = im.get("Yes.png");
     Button Pause1MM = Button(10, 160, 80, 60, MEDIUMSPRINGGREEN, "  MAIN MENU", BLACK, true, BLACK);
     Button Pause2R = Button(120, 160, 80, 60, MEDIUMSPRINGGREEN, "   RESUME", BLACK, true, BLACK);
     Button Pause3SQ = Button(230, 160, 80, 60, MEDIUMSPRINGGREEN, " SAVE / QUIT", BLACK, true, BLACK);
@@ -306,6 +307,7 @@ int main()
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
             Objective.render();
+            Monkey->Draw(120, -10);
             if (Objective.isPressed())
             {
                 state = 'o';
@@ -383,6 +385,7 @@ int main()
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
+
             if (Increment1.isPressed())
             {
                 ObjectivesDone();
@@ -397,13 +400,14 @@ int main()
             }
 
             Objective.render();
+            Monkey->Draw(120, -10);
             if (Objective.isPressed())
             {
                 state = 'g';
             }
             break;
         case 'm': // Pause menu
-            /* Render the world as a background */
+            /* Render the world as a backgrosund */
             background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             for (int y = 0; y < GRID_Y; y++)
             {
@@ -547,8 +551,20 @@ void SaveStats()
 {
     FILE *savefile;
     savefile = fopen("REFACTORYSAVE", "w");
-    fprintf(savefile, "%f %f %i", totalPlaytime(), ObjectivesDone(), MaterialsRecycled());
+    float SaveWorldx(float x);
+    float SaveWorldy(float y);
+    fprintf(savefile, "%f %f %i", totalPlaytime(), OBJECTSCOMP, MaterialsRecycled());
     fclose(savefile);
+}
+float SaveWorldx(float x)
+{
+    float xcord;
+    return xcord;
+}
+float SaveWorldy(float y)
+{
+    float ycord;
+    return ycord;
 }
 
 /**
