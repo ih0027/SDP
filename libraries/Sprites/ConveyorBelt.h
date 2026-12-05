@@ -11,7 +11,6 @@ class ConveyorBelt : public Sprite
 private:
     int heldItem = 0;
     int itemPosition = -1, moveCycles=0;
-    time_t recievedTime;
 
 public:
     ConveyorBelt();

@@ -9,6 +9,7 @@
 #include <Button.h>
 #include <Background.h>
 #include <ConveyorBelt.h>
+#include <LeftCurvedBelt.h>
 #include <Shared.h>
 
 // TODO Remove this
@@ -296,6 +297,10 @@ int main()
             else if (Keyboard.isPressed(KEY_1))
             {
                 selectedItem = new ConveyorBelt();
+                selectedItem->rotate(rotation);
+            }else if (Keyboard.isPressed(KEY_2))
+            {
+                selectedItem = new LeftCurvedBelt();
                 selectedItem->rotate(rotation);
             }
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
@@ -950,6 +955,9 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case (1):
         newSprite = new ConveyorBelt();
+        break;
+    case (2):
+        newSprite = new LeftCurvedBelt();
         break;
     }
     newSprite->rotate(rotation);
