@@ -214,7 +214,6 @@ public:
 
         /* Place current sprite at those grid coordinates */
         world[xPos][yPos] = this;
-        cout << imageIndex;
     }
 };
 
