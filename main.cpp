@@ -14,13 +14,10 @@
 // TODO Remove this
 #include <utils.cpp>
 
-
 /* Debug variables */
 FPSLog fps;
 
 using namespace std;
-
-
 
 /* Declare functions used in the code */
 void startFrame();
@@ -59,7 +56,7 @@ float ObjectivesDone();
 int MaterialsRecyled();
 // Sets the clicker on the objectives
 void clickerOB();
-void place();
+Sprite *preparePlace(int rotation, int lastPlaced);
 
 /* Stores the currently selected sprite to place */
 Sprite *selectedItem = new ConveyorBelt();
@@ -78,6 +75,10 @@ int main()
     bool quit = false;
     bool rPressedLast = false, mousePressedLast = false;
     char state = 'g';
+    int rotation = 1, lastPlaced = 1;
+    Position lastPlacedPose;
+    lastPlacedPose.x = -1;
+    lastPlacedPose.y = -1;
 
     LoadStats();
     sessionStart = TimeNow();
@@ -213,9 +214,20 @@ int main()
                     }
                     // Update and render all sprites
                     world[x][y]->update(above, below, left, right);
+                }
+            }
+
+            /* Render all sprites in the world array */
+            for (int y = 0; y < GRID_Y; y++)
+            {
+                for (int x = 0; x < GRID_X; x++)
+                {
                     world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
                 }
             }
+
+            /* Render queued items */
+            itemRenderer.blitz();
 
             /* Process player input */
             cam.CameraPan();
@@ -226,7 +238,12 @@ int main()
             {
                 if (!rPressedLast)
                 {
-                    selectedItem->rotate();
+                    rotation++;
+                    if (rotation > 4)
+                    {
+                        rotation = 1;
+                    }
+                    selectedItem->rotate(rotation);
                     rPressedLast = true;
                 }
             }
@@ -234,21 +251,34 @@ int main()
             {
                 rPressedLast = false;
             }
+            // TODO REmove
+            if (Keyboard.isPressed(KEY_Y))
+            {
+                int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                xPos = xPos / GRID_SIZE;
+                int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                yPos = yPos / GRID_SIZE;
+                world[xPos][yPos]->recieve(1);
+            }
             /* Place logic */
             if (screenTouched)
             {
-                if (!mousePressedLast)
+                /* Calculate the grid position of the cursor */
+                int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                xPos = xPos / GRID_SIZE;
+                int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                yPos = yPos / GRID_SIZE;
+                /* Prevent placing in the same place repeatedly */
+                if (!mousePressedLast || lastPlacedPose.x != xPos || lastPlacedPose.y != yPos)
                 {
-                    /* Calculate the grid position of the cursor */
-                    int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
-                    xPos = xPos / GRID_SIZE;
-                    int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
-                    yPos = yPos / GRID_SIZE;
                     if (world[xPos][yPos]->overridable())
                     {
+                        lastPlaced = selectedItem->id();
                         selectedItem->place(cam, world);
-                        selectedItem = new ConveyorBelt();
                         mousePressedLast = true;
+                        lastPlacedPose.x = xPos;
+                        lastPlacedPose.y = yPos;
+                        selectedItem = preparePlace(rotation, lastPlaced);
                     }
                 }
             }
@@ -261,12 +291,13 @@ int main()
             if (Keyboard.isPressed(KEY_0))
             {
                 selectedItem = new EmptySprite();
+                selectedItem->rotate(rotation);
             }
             else if (Keyboard.isPressed(KEY_1))
             {
                 selectedItem = new ConveyorBelt();
+                selectedItem->rotate(rotation);
             }
-
             LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
             Objective.render();
@@ -556,9 +587,6 @@ void Imagefall::falling()
 {
     image->Draw(xPos, falling_location);
 }
-
-
-
 
 /* Other function definitions */
 /**
@@ -902,4 +930,28 @@ void customSleep(unsigned long int ms)
 void customSleep(double sec)
 {
     customSleep((unsigned long int)(sec * 1000));
+}
+
+/**
+ * @brief A command to prepare a new selectedSprite after the current one is placed
+ * @param rotation The rotation of the last placed sprite
+ * @param lastPlaced The id of the last placed sprite
+ * @returns A newly created sprite of the same type and rotation of the last placed sprite
+ * @author Isaac Hershhorn
+ * Written to allow code run after placement to be moved out of the main function
+ */
+Sprite *preparePlace(int rotation, int lastPlaced)
+{
+    Sprite *newSprite;
+    switch (lastPlaced)
+    {
+    case (0):
+        newSprite = new EmptySprite();
+        break;
+    case (1):
+        newSprite = new ConveyorBelt();
+        break;
+    }
+    newSprite->rotate(rotation);
+    return newSprite;
 }

@@ -22,7 +22,19 @@ void ItemRenderer::render(int id, int gridx, int gridy, int subgridx, int subgri
     /* Don't render if fully off screen */
     if (renderx + w > 0 && renderx < LCD_WIDTH && rendery + h > 0 && rendery < LCD_HEIGHT)
     {
-        /* Push the current image to the frame buffer */
-        (*images[id]).Draw(renderx, rendery);
+        /* Add the current image to the render queue */
+        Render r;
+        r.id = id-1;
+        r.x = renderx;
+        r.y = rendery;
+        q.emplace(r);
+    }
+}
+
+void ItemRenderer::blitz(){
+    while(q.size()){
+        Render i = q.front();
+        images[i.id]->Draw(i.x,i.y);
+        q.pop();
     }
 }
