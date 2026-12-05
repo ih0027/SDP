@@ -8,40 +8,11 @@
 #include <string>
 #include <vector>
 
-#include <imageManager.cpp>
+#include <imageManager.h>
 
 // TODO Remove this
 #include <utils.cpp>
 
-/* Define constants */
-/** @brief The maximum number of images that a sprite can store */
-
-#define GRID_X 100 // TODO find real values
-#define GRID_Y 100 // TODO find real values
-/** The number of frames per second the game runs at  */
-#define FPS 60.0
-/** The number of second that must pass between simultaneous presses of a button */
-#define BUTTON_DEBOUNCE 0.1
-/* The number of pixels in a grid space */
-#define GRID_SIZE 20
-
-/* Define global variables (https://www.geeksforgeeks.org/cpp/cpp-global-variables/) */
-
-/** @brief Time used for tracking fps  */
-float lastTime;
-/** @brief Variables for storing mouse position */
-int mouseX, mouseY;
-/** Stores whether the screen is currently touched */
-bool screenTouched;
-/** TIMEPLAYED variable for the save file */
-float TIMEPLAYED;
-/**Tracks the objectives completed*/
-float OBJECTSCOMP = 0;
-/**Track the materials recycled */
-int MATERIALRCLD = 0;
-/**time when started the game again */
-float TIMESINCE;
-float sessionStart = 0;
 
 /* Debug variables */
 FPSLog fps;
@@ -218,6 +189,9 @@ public:
         world[xPos][yPos] = this;
     }
 };
+
+
+
 
 
 /* Define classes to represent different buildings in the game. These classes all extend Sprite */
@@ -1063,7 +1037,6 @@ void Sprite::render(int x, int y, int xPix, int yPix)
     }
     extraRender();
 }
-
 
 
 /* Empty sprite function definitions */
