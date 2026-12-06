@@ -261,7 +261,7 @@ int main()
                 }
                 selectedItem->rotate(rotation);
             }
-        }
+
         // TODO Remove
         if (keyboardUtil.keyNewPressed(KEY_Y))
         {
