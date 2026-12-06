@@ -85,6 +85,10 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
 
 void ConveyorBelt::recieve(int id)
 {
+    /* If recieving a production signal reject it */
+    if(id<0){
+        return;
+    }
     heldItem = id;
     itemPosition = 0;
 }

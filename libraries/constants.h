@@ -10,6 +10,8 @@
 #define BUTTON_DEBOUNCE 0.1
 /* The number of pixels in a grid space */
 #define GRID_SIZE 20
+/* The number of landfills in the game */
+#define NUM_LANDFILLS 5
 
 /* Define global varibles (referencing __) */
 /** @brief Time used for tracking fps  */
