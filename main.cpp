@@ -13,6 +13,7 @@
 #include <RightCurvedBelt.h>
 #include <Shared.h>
 #include <Sources.h>
+#include "Delivery.h"
 
 // TODO Remove this
 #include <utils.cpp>
@@ -159,6 +160,16 @@ int main()
             world[landfillPoses[i].x][landfillPoses[i].y+1] = new Garbage(false);
             world[landfillPoses[i].x+1][landfillPoses[i].y+1] = new Garbage(false);
         }
+        /* Place the devlivery */
+        delete world[49][49];
+        delete world[50][49];
+        delete world[49][50];
+        delete world[50][50];
+        world[49][49] = new Delivery(true, false);
+        world[49][49]->setPose(49,49);
+        world[50][49] = new Delivery(false, false);
+        world[49][50] = new Delivery(false, false);
+        world[50][50] = new Delivery(false, true);
         break;
     case 1:
         // TODO add load game code

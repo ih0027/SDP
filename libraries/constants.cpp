@@ -14,3 +14,4 @@ int MATERIALRCLD = 0;
 /**time when started the game again */
 float TIMESINCE;
 float sessionStart = 0;
+float scorePerMin = 0;

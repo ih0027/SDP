@@ -29,3 +29,4 @@ extern int MATERIALRCLD;
 /**time when started the game again */
 extern float TIMESINCE;
 extern float sessionStart;
+extern float scorePerMin;
