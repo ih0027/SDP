@@ -15,3 +15,5 @@ int MATERIALRCLD = 0;
 float TIMESINCE;
 float sessionStart = 0;
 float scorePerMin = 0;
+float MAXPOINTS = 600;
+bool gameCompleted = false;

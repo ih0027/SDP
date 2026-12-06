@@ -30,3 +30,5 @@ extern int MATERIALRCLD;
 extern float TIMESINCE;
 extern float sessionStart;
 extern float scorePerMin;
+extern float MAXPOINTS;
+extern bool gameCompleted;

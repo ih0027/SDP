@@ -58,7 +58,7 @@ float totalPlaytime();
 void LoadStats();
 void SaveStats();
 float ObjectivesDone();
-int MaterialsRecyled();
+int MaterialsRecycled();
 // Sets the clicker on the objectives
 void clickerOB();
 Sprite *preparePlace(int rotation, int lastPlaced);
@@ -72,6 +72,7 @@ int trashX[10];
 int trashY[10];
 int factoryx[10];
 int factoryy[10];
+void gamefinishpopup(FEHImage *image, float time, int materials, float objectives);
 
 /* Main program */
 int main()
@@ -193,6 +194,7 @@ int main()
     Button Pause2R = Button(120, 160, 80, 60, MEDIUMSPRINGGREEN, "   RESUME", BLACK, true, BLACK);
     Button Pause3SQ = Button(230, 160, 80, 60, MEDIUMSPRINGGREEN, " SAVE / QUIT", BLACK, true, BLACK);
     Button Pause4G = Button(10, 130, 300, 20, MEDIUMSPRINGGREEN, "          O  B  J  E  C  T  I  V  E  S ", BLACK, true, BLACK);
+    FEHImage *completion = im.get("Completion.png");
     Button Increment1 = Button(190, 70, 20, 20, RED, "", BLACK, true, BLACK);
     Button Increment2 = Button(190, 140, 20, 20, RED, "", BLACK, true, BLACK);
     Button Increment3 = Button(190, 210, 20, 20, RED, "", BLACK, true, BLACK);
@@ -495,6 +497,14 @@ int main()
             {
                 state = 'm';
             }
+
+            //Checks to see if maxpoints has been completed then brings the pop up
+            if(scorePerMin >= MAXPOINTS && !gameCompleted)
+            {
+                gameCompleted = true;
+                SaveStats();
+                state = 'p';
+            }
             break;
         case 'o': // Objectives
 
@@ -641,6 +651,15 @@ int main()
             state = 'g';
         }
         break;
+        case 'p': 
+        //game finish popup when completing points per minute
+        gamefinishpopup(completion, totalPlaytime(), MATERIALRCLD, OBJECTSCOMP);
+        if (Keyboard.isPressed(KEY_ESCAPE))
+            {
+                state = 'm';
+            }
+        break;
+
     }
 
     /* Processes that run no matter what state the game is in */
@@ -673,6 +692,34 @@ void randomImagePlacementTrash(FEHImage *image, int amountplace, Camera cam)
 
         image->Draw(x, y);
     }
+}
+
+/**
+ * @brief pop up for game completion 
+ * @param image lets you upload an image for the background 
+ * @param time pulls the time for the save file and writes how long the game is played
+ * @param materials pulls the amount of materials and puts it onto the screen 
+ * @param objectives pulls how many objectives and puts it onto the screen
+ * @author Brady Parker 
+ * Lets you return back to the main menu after the popup
+ */
+void gamefinishpopup(FEHImage *image, float time, int materials, float objectives)
+{
+    image->Draw(0,0);
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(60,180,200,60);
+    LCD.SetFontColor(ORANGE);
+    LCD.DrawRectangle(60,180,200,60);
+    LCD.SetFontScale(.5);
+    LCD.WriteAt("TIME PLAYED", 65, 185);
+    LCD.WriteAt(time, 205, 185);
+    LCD.WriteAt("MATERIALS RECYCLED", 65, 200);
+    LCD.WriteAt(materials, 205, 200);
+    LCD.WriteAt("OBJECTIVES COMPLETED", 65, 215);
+    LCD.WriteAt(objectives, 205, 215);
+    LCD.SetFontColor(WHITE);
+    LCD.SetFontScale(1);
+
 }
 void randomImagePlacementFactory(FEHImage *image, int amountplace, Camera cam)
 {
