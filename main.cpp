@@ -14,6 +14,7 @@
 #include <Shared.h>
 #include <Sources.h>
 #include "Delivery.h"
+#include "Producers.h"
 
 // TODO Remove this
 #include <utils.cpp>
@@ -468,12 +469,19 @@ int main()
             selectedItem->rotate(rotation);
         } else if (keyboardUtil.keyNewPressed(KEY_2)){
             if(selectedItem->id() == 4){
-
+                
             } else {
                 delete selectedItem;
                 selectedItem = new PlasticSource();
             }
             selectedItem->rotate(rotation);
+        } else if(keyboardUtil.keyNewPressed(KEY_3)){
+            if(selectedItem->id() == 10){
+
+            } else {
+                delete selectedItem;
+                selectedItem = new PlasticSmelter();
+            }
         }
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
@@ -1179,6 +1187,9 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case(4):
         newSprite = new PlasticSource();
+        break;
+    case(10):
+        newSprite = new PlasticSmelter();
         break;
     }
     newSprite->rotate(rotation);

@@ -1,0 +1,29 @@
+#pragma once
+#include <Sprite.h>
+
+struct sideData{
+    int id;
+    bool status;
+};
+
+class Producer : public Sprite
+{
+private:
+    /* Defines what each side of the producer does. 0 is Nothing, positive is produced, negative is accepted. */
+    sideData sides[4];
+    int frames = 0, requiredFrames;
+
+public:
+    void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right);
+    bool canRecieve(int direction, int item);
+    void recieve(int id);
+    void init(int sides[4], int requiredFrames, std::string name);
+};
+
+class PlasticSmelter : public Producer{
+    public:
+        PlasticSmelter();
+        int id(){
+            return 10;
+        }
+};
