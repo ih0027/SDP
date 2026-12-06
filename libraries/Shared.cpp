@@ -4,3 +4,5 @@
 ImageManager im;
 /* An item rendered to be used for all item rendering */
 ItemRenderer itemRenderer;
+
+KeyboardWrapper keyboardUtil;
