@@ -1,0 +1,40 @@
+#pragma once
+
+#include <Sprite.h>
+
+class Garbage : public Sprite{
+    private:
+
+    public:
+        Garbage(bool hasImage);
+        bool overridable(){
+            return false;
+        }
+        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right);
+        int id(){
+            return -1;
+        }
+};
+
+/**
+ * @brief A base class for all sprites that produce items 
+ */
+class Source : public Sprite{
+    private:
+        int id, cycles=0, requiredCycles;
+        bool hasSource = false;
+    public: 
+        void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right);
+        void recieve(int id);
+        void init(int id, int requiredCycles, std::string name);
+};
+
+
+class PlasticSource : public Source{
+    public:
+        PlasticSource();
+        int id(){
+            return 4;
+        }
+
+};

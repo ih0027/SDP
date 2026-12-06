@@ -85,6 +85,10 @@ void RightCurvedBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite 
 
 void RightCurvedBelt::recieve(int id)
 {
+    /* If recieving a production signal reject it */
+    if(id<0){
+        return;
+    }
     heldItem = id;
     itemPosition = 0;
 }

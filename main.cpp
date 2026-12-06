@@ -12,6 +12,7 @@
 #include <LeftCurvedBelt.h>
 #include <RightCurvedBelt.h>
 #include <Shared.h>
+#include <Sources.h>
 
 // TODO Remove this
 #include <utils.cpp>
@@ -88,6 +89,7 @@ int main()
     lastlastPlacedPose.x = -1;
     lastlastPlacedPose.y = -1;
     int selectedBeltVarient = 0;
+    Position landfillPoses[NUM_LANDFILLS];
 
     LoadStats();
     sessionStart = TimeNow();
@@ -139,6 +141,15 @@ int main()
                 new EmptySprite(x, y, world);
             }
         }
+        /* Randomly place landfills */
+        for(int i=0; i<NUM_LANDFILLS; i++){
+            landfillPoses[i] = {(int)(Random.RandInt() / 32767.0 * 98 + 1), (int)(Random.RandInt() / 32767.0 * 98 + 1)};
+            world[landfillPoses[i].x][landfillPoses[i].y] = new Garbage(true);
+            world[landfillPoses[i].x][landfillPoses[i].y]->setPose(landfillPoses[i]);
+            world[landfillPoses[i].x+1][landfillPoses[i].y] = new Garbage(false);
+            world[landfillPoses[i].x][landfillPoses[i].y+1] = new Garbage(false);
+            world[landfillPoses[i].x+1][landfillPoses[i].y+1] = new Garbage(false);
+        }
         break;
     case 1:
         // TODO add load game code
@@ -167,7 +178,6 @@ int main()
     FEHImage *Trash = im.get("landf.png");
     FEHImage *OBJbackground = im.get("FACT.png");
     FEHImage *Logo = im.get("Recycle.png");
-    FEHImage *Fill = im.get("landf.png");
     FEHImage *LOGO = im.get("Factorio3.png");
     Imagefall drop11(25, 20, Logo, 0);
     Imagefall drop12(255, 20, Logo, 160);
@@ -433,6 +443,14 @@ int main()
             {
                 delete selectedItem;
                 selectedItem = new ConveyorBelt();
+            }
+            selectedItem->rotate(rotation);
+        } else if (keyboardUtil.keyNewPressed(KEY_2)){
+            if(selectedItem->id() == 4){
+
+            } else {
+                delete selectedItem;
+                selectedItem = new PlasticSource();
             }
             selectedItem->rotate(rotation);
         }
@@ -1127,6 +1145,9 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case (3):
         newSprite = new RightCurvedBelt();
+        break;
+    case(4):
+        newSprite = new PlasticSource();
         break;
     }
     newSprite->rotate(rotation);
