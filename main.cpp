@@ -507,6 +507,9 @@ int main()
                 delete selectedItem;
                 selectedItem = new MetalGlassProducer();
             }
+        } else if(keyboardUtil.keyNewPressed(KEY_5)){
+            delete selectedItem;
+            selectedItem = new FinalProducer();
         }
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
@@ -1282,6 +1285,9 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case(22):
         newSprite = new GlassPlasticProducer();
+        break;
+    case(30):
+        newSprite = new FinalProducer();
         break;
     }
     newSprite->rotate(rotation);

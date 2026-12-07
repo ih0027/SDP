@@ -67,3 +67,13 @@ class GlassPlasticProducer : public Producer{
             return 22;
         }
 };
+
+/* Level 3 producer */
+
+class FinalProducer : public Producer{
+    public:
+        FinalProducer();
+        int id(){
+            return 30;
+        }
+};

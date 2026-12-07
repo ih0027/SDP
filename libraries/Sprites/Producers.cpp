@@ -156,3 +156,10 @@ GlassPlasticProducer::GlassPlasticProducer()
     init(sides, 20, "GlassPlasticProducer");
 }
 
+/* Level 3 producers */
+FinalProducer::FinalProducer()
+{
+    int sides[4] = {-10, 9, 7, 8};
+    init(sides, 20, "FinalProducer");
+}
+
