@@ -15,5 +15,8 @@ int MATERIALRCLD = 0;
 float TIMESINCE;
 float sessionStart = 0;
 float scorePerMin = 0;
-float MAXPOINTS = 2400;
+float MAXPOINTS = 3000;
 bool gameCompleted = false;
+
+bool obj1=false, obj2=false, obj3=false;
+int beltsDown=0;

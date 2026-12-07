@@ -99,46 +99,13 @@ int main()
     int selectedBeltVarient = 0;
     Position landfillPoses[NUM_LANDFILLS];
 
-    LoadStats();
-https: // linkedin.com/in/isaac-hershhorn-a4329b41
     sessionStart = TimeNow();
     int goalvar1, goalvar2, goalvar3;
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar1 = Random.RandInt();
-        while (goalvar1 < 200 || goalvar1 > 260)
-        {
-            goalvar1 = Random.RandInt();
-        }
-    }
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar2 = Random.RandInt();
-        while (goalvar2 < 5 || goalvar2 > 8)
-        {
-            goalvar2 = Random.RandInt();
-        }
-    }
-    for (int i = 0; i < 1; i++)
-    {
-        goalvar3 = Random.RandInt();
-        while (goalvar3 < 100 || goalvar3 > 150)
-        {
-            goalvar3 = Random.RandInt();
-        }
-    }
 
-    for (int i = 0; i < goalvar2; i++)
-    {
-        trashX[i] = Random.RandInt() % GRID_X;
-        trashY[i] = Random.RandInt() % GRID_Y;
-    }
+    goalvar1 = (int)(Random.RandInt()/ 32767.0 * 1000 + 1000);
+    goalvar2 = (int)(Random.RandInt()/ 32767.0 * 1000 + 1000);
+    goalvar3 = (int)(Random.RandInt()/ 32767.0 * 100 + 100);
 
-    for (int i = 0; i < 3; i++)
-    {
-        factoryx[i] = Random.RandInt() % GRID_X;
-        factoryy[i] = Random.RandInt() % GRID_Y;
-    }
 
     LCD.SetBackgroundColor(GREEN);
 
@@ -147,8 +114,10 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
     switch (menu())
     {
     case 1:
-        // Try to load, if there is no save go to new game 
-        if(load(world)){
+        // Try to load, if there is no save go to new game
+        if (load(world))
+        {
+            LoadStats();
             break;
         }
     case 0:
@@ -181,6 +150,10 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
         world[50][49] = new Delivery(false, false);
         world[49][50] = new Delivery(false, false);
         world[50][50] = new Delivery(false, true);
+        /* Reset stats */
+        TIMEPLAYED = 0;
+        OBJECTSCOMP = 0;
+        MATERIALRCLD = 0;
         break;
     default:
         cerr << "Invalid selection on game loading";
@@ -230,6 +203,23 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
         switch (state)
         {
         case 'g': // Game
+            /* Check objective status */
+            if (!obj1 && goalvar1 <= MaterialsRecycled())
+            {
+                obj1 = true;
+                ObjectivesDone();
+            }
+            if (!obj2 && goalvar2 <= (int)scorePerMin)
+            {
+                obj2 = true;
+                ObjectivesDone();
+            }
+            if (!obj3 && goalvar3 <= beltsDown)
+            {
+                obj3 = true;
+                ObjectivesDone();
+            }
+
             background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             // calls the lanfills to be randomly placeed in the map
             /* Process all updates from the world */
@@ -436,7 +426,7 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
                         }
                         lastLastPlaced = lastPlaced;
                         lastPlaced = selectedItem->id();
-                        delete world[xPos][yPos]; // Clear memory to prevent memory lead
+                        delete world[xPos][yPos]; // Clear memory to prevent memory leak
                         selectedItem->place(cam, world);
                         mousePressedLast = true;
                         lastlastPlacedPose = lastPlacedPose;
@@ -540,7 +530,7 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
                 delete selectedItem;
                 selectedItem = new FinalProducer();
             }
-            LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
+            LCD.WriteAt(scorePerMin, 0, 0); // Writes produced per second to the screen
 
             Objective.render();
             Monkey->Draw(120, -10);
@@ -600,9 +590,9 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
             LCD.DrawRectangle(120, 100, 80, 60);
             LCD.SetFontColor(WHITE);
             LCD.WriteAt("OBJECTIVE 2", 125, 100);
-            LCD.WriteAt("Find", 125, 110);
+            LCD.WriteAt("Reach", 125, 110);
             LCD.WriteAt((goalvar2), 125, 120);
-            LCD.WriteAt("Landfills", 125, 130);
+            LCD.WriteAt("Points", 125, 130);
             LCD.SetFontColor(LIGHTGRAY);
             LCD.FillRectangle(125, 145, 70, 8);
 
@@ -621,6 +611,18 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
             LCD.SetFontScale(1);
 
             // Clicks the rectangle of goals to document and save it
+            if (obj1)
+            {
+                Increment1.setColor(GREEN);
+            }
+            if (obj2)
+            {
+                Increment2.setColor(GREEN);
+            }
+            if (obj3)
+            {
+                Increment3.setColor(GREEN);
+            }
             Increment1.render();
             Increment2.render();
             Increment3.render();
@@ -629,19 +631,6 @@ https: // linkedin.com/in/isaac-hershhorn-a4329b41
             LCD.SetFontColor(RED);
             LCD.WriteAt(OBJECTSCOMP, 220, 0);
             LCD.SetFontColor(WHITE);
-
-            if (Increment1.isPressed())
-            {
-                ObjectivesDone();
-            }
-            else if (Increment2.isPressed())
-            {
-                ObjectivesDone();
-            }
-            else if (Increment3.isPressed())
-            {
-                ObjectivesDone();
-            }
 
             Objective.render();
             Monkey->Draw(120, -10);
@@ -828,9 +817,9 @@ float ObjectivesDone()
  */
 int MaterialsRecycled()
 {
-    int NEWMATERIALRCLD = 0;
-    NEWMATERIALRCLD = MATERIALRCLD + NEWMATERIALRCLD;
-    return NEWMATERIALRCLD;
+    // int NEWMATERIALRCLD = 0;
+    // NEWMATERIALRCLD = MATERIALRCLD + NEWMATERIALRCLD;
+    return MATERIALRCLD;
 }
 
 /**
@@ -1262,12 +1251,15 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break;
     case (1):
         newSprite = new ConveyorBelt();
+        beltsDown++;
         break;
     case (2):
         newSprite = new LeftCurvedBelt();
+        beltsDown++;
         break;
     case (3):
         newSprite = new RightCurvedBelt();
+        beltsDown++;
         break;
     case (4):
         newSprite = new PlasticSource();
@@ -1304,6 +1296,12 @@ Sprite *preparePlace(int rotation, int lastPlaced)
     return newSprite;
 }
 
+/**
+ * @brief Saves the world to a file
+ * @param world The world to save
+ * @author Isaac Hershhorn
+ * Written to allow saving the game
+ */
 void save(Sprite *world[GRID_X][GRID_Y])
 {
     FILE *fptr = fopen("game.sav", "wb");
@@ -1321,6 +1319,13 @@ void save(Sprite *world[GRID_X][GRID_Y])
     fclose(fptr);
 }
 
+/**
+ * @brief Loads the game
+ * @param world The world to load into
+ * @returns Whether the load was successful
+ * @author Isaac Hershhorn
+ * Written to allow loading of the game
+ */
 bool load(Sprite *world[GRID_X][GRID_Y])
 {
     FILE *fptr = fopen("game.sav", "rb");

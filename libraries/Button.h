@@ -29,4 +29,5 @@ public:
     void render();
     void setPosition(int x, int y);
     void setDimensions(int width, int height);
+    void setColor(unsigned int color);
 };
