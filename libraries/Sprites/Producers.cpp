@@ -74,13 +74,11 @@ void Producer::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 bool Producer::canRecieve(int direction, int item)
 {
     /* Rotate direction to be relative to the producer */
-    if (direction == 1 || direction == 3)
-    {
-        direction = (direction + 3 + imageIndex / 2) % 4;
-    }
-    else
-    {
-        direction = (direction + 5 + imageIndex / 2) % 4;
+    direction = (direction-1)%4;
+    direction = (direction<0)? 3:direction;
+    for(int i =0; i<imageIndex/2;i++){
+        direction = (direction-1)%4;
+        direction = (direction<0)? 3:direction;
     }
 
     /* Check if the item matches the input of that side */
@@ -123,3 +121,45 @@ PlasticSmelter::PlasticSmelter()
     int sides[4] = {-2, 0, 1, 0};
     init(sides, 20, "PlasticSmelter");
 }
+
+GlassSmelter::GlassSmelter()
+{
+    int sides[4] = {-6, 0, 5, 0};
+    init(sides, 20, "GlassSmelter");
+}
+
+MetalSmelter::MetalSmelter()
+{
+    int sides[4] = {-4, 0, 3, 0};
+    init(sides, 20, "MetalSmelter");
+}
+
+/* Level 2 producers */
+
+MetalGlassProducer::MetalGlassProducer()
+{
+    int sides[4] = {-7, 6, 4, 0};
+    init(sides, 20, "MetalGlassProduce");
+}
+
+
+MetalPlasticProducer::MetalPlasticProducer()
+{
+    int sides[4] = {-9, 2, 4, 0};
+    init(sides, 20, "MetalPlasticProducer");
+}
+
+
+GlassPlasticProducer::GlassPlasticProducer()
+{
+    int sides[4] = {-8, 6, 2, 0};
+    init(sides, 20, "GlassPlasticProducer");
+}
+
+/* Level 3 producers */
+FinalProducer::FinalProducer()
+{
+    int sides[4] = {-10, 9, 7, 8};
+    init(sides, 20, "FinalProducer");
+}
+
