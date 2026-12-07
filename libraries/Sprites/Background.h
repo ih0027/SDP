@@ -26,6 +26,12 @@ public:
      */
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right) {}
 
+    /**
+     * @brief Returns the id of the sprite
+     * @returns The id of the sprite
+     * @author Isaac Hershhorn
+     * Written to allow sprites to be diferentiated. 
+     */
     int id(){
         return -1;
     }

@@ -2,6 +2,10 @@
 
 using namespace std; 
 
+/**
+ * @brief Initializes a garbage object
+ * @param hasImage Whether the garbage object should display an image
+ */
 Garbage::Garbage(bool hasImage){
     imageIndex = 0;
     hitbox.pose.x = 0;
@@ -17,6 +21,10 @@ Garbage::Garbage(bool hasImage){
     
 }
 
+/**
+ * @brief Updates a garbage object by sending a production signal to all adjacent sprites
+ * @param all The pointers to adjacent sprites 
+ */
 void Garbage::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right){
     /* Send a source signal to all adjacent sprites */
     above->recieve(-1);
@@ -25,6 +33,12 @@ void Garbage::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right){
     right->recieve(-1);
 }
 
+/**
+ * @brief Updates a source object
+ * @param all The pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow all source objects to be updated with a common method 
+ */
 void Source::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     /* Check if the source is next to a garbage dump */
@@ -65,6 +79,10 @@ void Source::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
     }
 }
 
+/**
+ * @brief Recieves a production signal and rejects all other items 
+ * @param id The id of the item to be recieved 
+ */
 void Source::recieve(int id){
     /* Only accept production signals */
     if(id < 0){
@@ -74,6 +92,9 @@ void Source::recieve(int id){
 
 /**
  * @brief A base init function to be used in future sources 
+ * @param id The id of the item being produced
+ * @param requiredCycles The cycles required for an item to be produced
+ * @param name The name of the source's base image
  */
 void Source::init(int id, int requiredCycles, std::string name){
     im.fullLoad(images, name);
@@ -107,6 +128,10 @@ MetalSource::MetalSource(){
     init(3, 10, "MetalSource");
 }
 
+/**
+ * @brief Saves a source to a file
+ * @param file The file to save to 
+ */
 void Source::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -116,6 +141,10 @@ void Source::toFile(FILE* file){
     fwrite(&hasSource, sizeof(bool), 1, file);
 }
 
+/**
+ * @brief Loads a source from a file
+ * @param file The file to load from 
+ */
 void Source::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&cycles, sizeof(int), 1, file);
@@ -123,6 +152,10 @@ void Source::fromFile(FILE* file){
     fread(&hasSource, sizeof(bool), 1, file);
 }
 
+/**
+ * @brief Saves a garbage object to a file
+ * @param file The file to save to 
+ */
 void Garbage::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);

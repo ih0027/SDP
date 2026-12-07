@@ -3,6 +3,12 @@
 
 using namespace std;
 
+/**
+ * @brief Updates a producer object
+ * @param all The pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow producers to update as sprites 
+ */
 void Producer::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     Sprite *array[4] = {above, left, below, right};
@@ -65,7 +71,7 @@ void Producer::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 }
 
 /**
- * @brief A base template to allow sprites to check if other sprites are avaiable to recieve an item
+ * @brief Checks if the producer can recieve an item 
  * @param direction The direction that the item is being passed in from. 0 is right, 1 is above, 2 is left, and 3 is below.
  * @param item The id of the item being passed in
  * @returns A boolean value representing whether the item can be passed to this sprite
@@ -100,6 +106,8 @@ void Producer::recieve(int id)
 /**
  * @brief A function to init classes extending producer
  * @param sides The required item for each side. 0 is right, 1 is above, 2 is left, and 3 is below. If the side is a positive number, that is an input. If it is negative, that is an output.
+ * @author Isaac Hershhorn
+ * Written to allow classes extending producer to have simple constructors 
  */
 void Producer::init(int sides[4], int requiredFrames, string name)
 {
@@ -116,18 +124,30 @@ void Producer::init(int sides[4], int requiredFrames, string name)
     this->requiredFrames = requiredFrames;
 }
 
+/**
+ * @brief Constructs a plastic smelter
+ * @author Isaac Hershhorn
+ */
 PlasticSmelter::PlasticSmelter()
 {
     int sides[4] = {-2, 0, 1, 0};
     init(sides, 20, "PlasticSmelter");
 }
 
+/**
+ * @brief Constructs a glass smelter
+ * @author Isaac Hershhorn
+ */
 GlassSmelter::GlassSmelter()
 {
     int sides[4] = {-6, 0, 5, 0};
     init(sides, 20, "GlassSmelter");
 }
 
+/**
+ * @brief Constructs a metal smelter
+ * @author Isaac Hershhorn
+ */
 MetalSmelter::MetalSmelter()
 {
     int sides[4] = {-4, 0, 3, 0};
@@ -136,20 +156,30 @@ MetalSmelter::MetalSmelter()
 
 /* Level 2 producers */
 
+/**
+ * @brief Constructs a metal glass producer
+ * @author Isaac Hershhorn
+ */
 MetalGlassProducer::MetalGlassProducer()
 {
     int sides[4] = {-7, 6, 4, 0};
     init(sides, 20, "MetalGlassProduce");
 }
 
-
+/**
+ * @brief Constructs a metal plastic 
+ * @author Isaac Hershhorn
+ */
 MetalPlasticProducer::MetalPlasticProducer()
 {
     int sides[4] = {-9, 2, 4, 0};
     init(sides, 20, "MetalPlasticProducer");
 }
 
-
+/**
+ * @brief Constructs a glass plastic producer
+ * @author Isaac Hershhorn
+ */
 GlassPlasticProducer::GlassPlasticProducer()
 {
     int sides[4] = {-8, 6, 2, 0};
@@ -157,12 +187,23 @@ GlassPlasticProducer::GlassPlasticProducer()
 }
 
 /* Level 3 producers */
+
+/**
+ * @brief Constructs a final 
+ * @author Isaac Hershhorn
+ */
 FinalProducer::FinalProducer()
 {
     int sides[4] = {-10, 9, 7, 8};
     init(sides, 20, "FinalProducer");
 }
 
+/**
+ * @brief Saves a producer to a file
+ * @param file The file to save to 
+ * @author Isaac Hershhorn
+ * Written to allow all producers to be saved by a common method
+ */
 void Producer::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -174,6 +215,12 @@ void Producer::toFile(FILE* file){
     fwrite(&sides[3], sizeof(sideData), 1, file);
 }
 
+/**
+ * @brief Loads a producer from a file
+ * @param file The file to load from 
+ * @author Isaac Hershhorn
+ * Written to allow all producers to be loaded by a common method
+ */
 void Producer::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&frames, sizeof(int), 1, file);

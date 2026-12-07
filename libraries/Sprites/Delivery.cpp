@@ -3,6 +3,9 @@
 
 /**
  * @brief Recieve an item and increment score based on its value
+ * @param id The id of the recieved item
+ * @author Isaac Hershhorn
+ * Written to allow deliveries to recieve items like a sprite
  */
 void Delivery::recieve(int id)
 {
@@ -22,6 +25,13 @@ void Delivery::recieve(int id)
     score += id; // TODO flesh out scoring system
 }
 
+/**
+ * @brief Initializes a new delivery
+ * @param hasImage If this delivery should display an image
+ * @param isCore If this delivery is at the lower right and is therfore responsible for reporting score
+ * @author Isaac Hershhorn
+ * Written to allow deliveries to be easily created
+ */
 Delivery::Delivery(bool hasImage, bool isCore)
 {
     imageIndex = 0;
@@ -53,6 +63,12 @@ Delivery::Delivery(bool hasImage, bool isCore)
     }
 }
 
+/**
+ * @brief Updates a delivery object and either passes on score or posts score
+ * @param all The pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow deliveries to be updated as a sprite 
+ */
 void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     if (!isCore)
@@ -84,7 +100,6 @@ void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
             /* Add to material recycled */
             MATERIALRCLD+=std::max(0,s);
             MATERIALRCLD = std::max(MATERIALRCLD, 0);
-            std::cout << s << " " << MATERIALRCLD;
             seconds++;
             /* Update score per min */
             s=0;
@@ -95,7 +110,6 @@ void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
             if(scorePerMin < 0.01){
                 scorePerMin = 0;
             }
-            std::cout << scorePerMin << std::endl;
             if(seconds>MIN_ENTRIES){
                 seconds = 0;
             }
@@ -103,6 +117,12 @@ void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
     }
 }
 
+/**
+ * @brief Saves a delivery to a file
+ * @param file The file to save the delivery to 
+ * @author Isaac Hershhorn 
+ * Written to allow deliveries to be saved as a sprite 
+ */
 void Delivery::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -111,6 +131,12 @@ void Delivery::toFile(FILE* file){
     fwrite(&isCore, sizeof(bool), 1, file);
 }
 
+/**
+ * @brief Loads a delivery from a file
+ * @param file The file to load the delivery from
+ * @author Isaac Hershhorn
+ * Written to allow deliveries to be loaded as a sprite
+ */
 void Delivery::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&isCore, sizeof(bool), 1, file);

@@ -42,6 +42,12 @@ public:
 
     void preview(Camera cam) {}
 
+    /**
+     * @brief Returns the id of the sprite
+     * @returns The id of the sprite
+     * @author Isaac Hershhorn
+     * Written to allow sprites to be diferentiated. 
+     */
     int id(){
         return 0;
     }

@@ -1,9 +1,14 @@
 #include <LeftCurvedBelt.h>
 #include <FEHUtility.h>
 
+/**
+ * @brief Initializes a new leftcurvedbelt
+ * @author Isaac Hershhorn
+ * Written to allow left curved belts to be easily created 
+ */
 LeftCurvedBelt::LeftCurvedBelt()
 {
-    im.fullLoad(images, "RightCurveBelt");
+    im.fullLoad(images, "RightCurveBelt"); // Which belt direction was which changed mid development but asset names haven't been updated 
     hitbox.pose.x = 0;
     hitbox.pose.y = 0;
     hitbox.width = 1;
@@ -11,6 +16,12 @@ LeftCurvedBelt::LeftCurvedBelt()
     imageIndex = 0;
 }
 
+/**
+ * @brief Updates the belt and moves items on it
+ * @param all Pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow left curved belts to be updated as a sprite 
+ */
 void LeftCurvedBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     /* If an item is held try to move it */
@@ -83,6 +94,12 @@ void LeftCurvedBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *
     }
 }
 
+/**
+ * @brief Recieves an item onto a left curved belt
+ * @param id The id of the item to recieve
+ * @author Isaac Hershhorn
+ * Written to allow left curved belts to recieve as a sprite 
+ */
 void LeftCurvedBelt::recieve(int id)
 {
     /* If recieving a production signal reject it */
@@ -93,6 +110,14 @@ void LeftCurvedBelt::recieve(int id)
     itemPosition = 0;
 }
 
+/**
+ * @brief Returns if an item can be recieved
+ * @param direction The direction the item is being passed from
+ * @param item The id of the item being passed
+ * @returns Whether the item can be accepted
+ * @author Isaac Hershhorn
+ * Written to allow sprites to check if adjacent belts can recieve 
+ */
 bool LeftCurvedBelt::canRecieve(int direction, int item)
 {
     /* If an item is already held, another can't be accepted */
@@ -163,6 +188,12 @@ void LeftCurvedBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
     }
 }
 
+/**
+ * @brief Saves a left belt to a file
+ * @param file The file to save to
+ * @author Isaac Hershhorn
+ * Written to allow left belts to be saved as a sprite
+ */
 void LeftCurvedBelt::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -172,6 +203,12 @@ void LeftCurvedBelt::toFile(FILE* file){
     fwrite(&moveCycles, sizeof(int), 1, file);
 }
 
+/**
+ * @brief Loads a left belt from a file
+ * @param file The file to load from
+ * @author Isaac Hershhorn
+ * Written to allow left belts to be loaded as a sprite 
+ */
 void LeftCurvedBelt::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&heldItem, sizeof(int), 1, file);
