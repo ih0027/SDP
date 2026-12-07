@@ -1,6 +1,11 @@
 #include <ConveyorBelt.h>
 #include <FEHUtility.h>
 
+/**
+ * @brief Creates a new conveyor belt
+ * @author Isaac Hershhorn
+ * Written to allow belts to be easily created
+ */
 ConveyorBelt::ConveyorBelt()
 {
     im.fullLoad(images, "Belt");
@@ -11,6 +16,12 @@ ConveyorBelt::ConveyorBelt()
     imageIndex = 0;
 }
 
+/**
+ * @brief Updates the conveyor belt
+ * @param all The pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow belts to be updated like any other sprite 
+ */
 void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     /* If an item is held try to move it */
@@ -83,6 +94,12 @@ void ConveyorBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *ri
     }
 }
 
+/**
+ * @brief Recieves a passed in item
+ * @param id The id of the passed in item
+ * @author Isaac Hershhorn
+ * Written to allow belts to revieve items 
+ */
 void ConveyorBelt::recieve(int id)
 {
     /* If recieving a production signal reject it */
@@ -93,6 +110,13 @@ void ConveyorBelt::recieve(int id)
     itemPosition = 0;
 }
 
+/**
+ * @brief Returns if a belt can recieve an item
+ * @param direction The direction the item is being passed in from
+ * @param item The id of the item
+ * @author Isaac Hershhorn
+ * Written to allow belts to return if they can recieve items 
+ */
 bool ConveyorBelt::canRecieve(int direction, int item)
 {
     /* If an item is already held, another can't be accepted */
@@ -136,6 +160,12 @@ void ConveyorBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
 }
 
 /* Written referencing https://www.geeksforgeeks.org/c/basics-file-handling-c/ */
+/**
+ * @brief Saves a belt to a file
+ * @param file The file to save the belt to
+ * @author Isaac Hershhorn
+ * Written to allow belts to be consistently saved
+ */
 void ConveyorBelt::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -145,6 +175,12 @@ void ConveyorBelt::toFile(FILE* file){
     fwrite(&moveCycles, sizeof(int), 1, file);
 }
 
+/**
+ * @brief Loads a belt from file
+ * @param file The file to loads the belt from
+ * @author Isaac Hershhorn
+ * Written to allow belts to be consistently loaded
+ */
 void ConveyorBelt::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&heldItem, sizeof(int), 1, file);

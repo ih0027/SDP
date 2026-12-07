@@ -122,6 +122,12 @@ void Button::setDimensions(int width, int height)
     this->height = height;
 }
 
+/**
+ * @brief Changes the color of the button
+ * @param color The new color 
+ * @author Isaac Hershhorn
+ * Written to allow the color of buttons to be changed for the objective menu
+ */
 void Button::setColor(unsigned int color){
     this->buttonColor = color;
 }

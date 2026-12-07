@@ -19,6 +19,11 @@ EmptySprite::EmptySprite(int x, int y, Sprite *array[GRID_X][GRID_Y])
     array[x][y] = this;
 }
 
+/**
+ * @brief Initializes an empty sprite
+ * @author Isaac Hershhorn
+ * Written to allow empty sprites to be easily initialized without data 
+ */
 EmptySprite::EmptySprite()
 {
     hitbox.height = 1;
@@ -28,6 +33,12 @@ EmptySprite::EmptySprite()
     imageIndex = 0;
 }
 
+/**
+ * @brief Saves an empty sprite to a file
+ * @param file The file to save the sprite to
+ * @author Isaac Hershhorn
+ * Written to allow empty sprites to be saved as a sprite
+ */
 void EmptySprite::toFile(FILE *file)
 {
     int id = this->id();

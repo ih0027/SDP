@@ -2,6 +2,12 @@
 
 using namespace std;
 
+/**
+ * @brief Rotates a sprite
+ * @param set The rotation to set the sprite to. If left blank the sprites rotates once counter clockwise
+ * @author Isaac Hershhorn 
+ * Written to allow sprites to be easily rotated
+ */
 void Sprite::rotate(int set)
 {
     switch (set)
@@ -28,6 +34,12 @@ void Sprite::rotate(int set)
     }
 }
 
+/**
+ * @brief Displays a preview of the sprite at the mouse position
+ * @param cam The current camera
+ * @author Isaac Hershhorn
+ * Written to allow sprites to be easily previewed
+ */
 void Sprite::preview(Camera cam)
 {
     /* Calculate the grid position of the cursor */
@@ -43,6 +55,13 @@ void Sprite::preview(Camera cam)
     imageIndex--;
 }
 
+/**
+ * @brief Places a sprite at the mouse's current position
+ * @param cam The current camera
+ * @param world The world array
+ * @author Isaac Hershhorn
+ * Written to allow sprites to be easily placed
+ */
 void Sprite::place(Camera cam, Sprite *world[GRID_X][GRID_Y])
 {
     /* Calculate the grid position of the cursor */

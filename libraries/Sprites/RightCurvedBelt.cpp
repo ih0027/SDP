@@ -1,6 +1,9 @@
 #include <RightCurvedBelt.h>
 #include <FEHUtility.h>
 
+/**
+ * @brief Initializes a right curved belt
+ */
 RightCurvedBelt::RightCurvedBelt()
 {
     im.fullLoad(images, "LeftCurveBelt");
@@ -11,6 +14,12 @@ RightCurvedBelt::RightCurvedBelt()
     imageIndex = 0;
 }
 
+/**
+ * @brief Updates a right curved belt
+ * @param all Pointers to adjacent sprites
+ * @author Isaac Hershhorn
+ * Written to allow right belts to updated as sprites 
+ */
 void RightCurvedBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
 {
     /* If an item is held try to move it */
@@ -83,6 +92,10 @@ void RightCurvedBelt::update(Sprite *above, Sprite *below, Sprite *left, Sprite 
     }
 }
 
+/**
+ * @brief Recieves items onto a right belt
+ * @param id The id of the item to be recieved 
+ */
 void RightCurvedBelt::recieve(int id)
 {
     /* If recieving a production signal reject it */
@@ -93,6 +106,12 @@ void RightCurvedBelt::recieve(int id)
     itemPosition = 0;
 }
 
+/**
+ * @brief Returns whether an item can be recieved onto a right belt
+ * @param direction The direction the item is being passed from
+ * @param item The id of the item
+ * @returns Whether the item can be recieved 
+ */
 bool RightCurvedBelt::canRecieve(int direction, int item)
 {
     /* If an item is already held, another can't be accepted */
@@ -151,6 +170,10 @@ void RightCurvedBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
     }
 }
 
+/**
+ * @brief Saves a right belt to a file
+ * @param file The file to save to 
+ */
 void RightCurvedBelt::toFile(FILE* file){
     int id = this->id();
     fwrite(&id, sizeof(int), 1, file);
@@ -160,6 +183,10 @@ void RightCurvedBelt::toFile(FILE* file){
     fwrite(&moveCycles, sizeof(int), 1, file);
 }
 
+/**
+ * @brief Loads a right belt from a file
+ * @param file The file to load from 
+ */
 void RightCurvedBelt::fromFile(FILE* file){
     fread(&imageIndex, sizeof(int), 1, file);
     fread(&heldItem, sizeof(int), 1, file);

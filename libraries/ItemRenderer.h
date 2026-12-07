@@ -30,14 +30,9 @@ private:
     std::queue<Render> q;
 
 public:
-    /** TODO add comment */
     ItemRenderer();
 
-    /** Add comment */
     void render(int id, int gridx, int gridy, int subgridx, int subgridy, int camGridx, int camGridy, int camPixelx, int camPixely);
 
-    /**
-     * @brief Pushes all queued renders to the screen
-     */
     void blitz();
 };
