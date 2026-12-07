@@ -742,24 +742,6 @@ void randomImagePlacementFactory(FEHImage *image, int amountplace, Camera cam)
 }
 
 /**
- * @brief creates a button that can be pressed and counts how many times
- * @author Brady Parker
- * Noted its just pressed by how many times ran (not exactly 1 so its a float to hold)
- */
-void clickerOB()
-{
-    LCD.SetFontColor(RED);
-    LCD.FillCircle(200, 90, 10);
-    LCD.FillCircle(200, 160, 10);
-    LCD.FillCircle(200, 230, 10);
-    LCD.SetFontColor(BLACK);
-    LCD.DrawCircle(200, 90, 10);
-    LCD.DrawCircle(200, 160, 10);
-    LCD.DrawCircle(200, 230, 10);
-    LCD.SetFontColor(WHITE);
-}
-
-/**
  * @brief returns the total time played
  * @returns returns the total new time played in the game
  * @author Brady Parker
