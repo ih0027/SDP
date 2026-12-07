@@ -45,4 +45,7 @@ public:
     int id(){
         return 0;
     }
+
+    void toFile(FILE* file);
+    void fromFile(FILE* file) {};
 };

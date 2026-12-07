@@ -18,6 +18,9 @@ public:
     bool canRecieve(int direction, int item);
     void recieve(int id);
     void init(int sides[4], int requiredFrames, std::string name);
+
+    void toFile(FILE* file);
+    void fromFile(FILE* file);
 };
 
 class PlasticSmelter : public Producer{

@@ -29,4 +29,7 @@ public:
     int id(){
         return -1;
     }
+
+    void toFile(FILE* file){};
+    void fromFile(FILE* file){};
 };

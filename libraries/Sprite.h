@@ -114,4 +114,7 @@ public:
     virtual void recieve(int id){}
 
     virtual ~Sprite() = default;
+
+    virtual void toFile(FILE* file)=0;
+    virtual void fromFile(FILE* file)=0;
 };

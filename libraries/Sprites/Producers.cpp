@@ -163,3 +163,22 @@ FinalProducer::FinalProducer()
     init(sides, 20, "FinalProducer");
 }
 
+void Producer::toFile(FILE* file){
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+    fwrite(&imageIndex, sizeof(int), 1, file);
+    fwrite(&frames, sizeof(int), 1, file);
+    fwrite(&sides[0], sizeof(sideData), 1, file);
+    fwrite(&sides[1], sizeof(sideData), 1, file);
+    fwrite(&sides[2], sizeof(sideData), 1, file);
+    fwrite(&sides[3], sizeof(sideData), 1, file);
+}
+
+void Producer::fromFile(FILE* file){
+    fread(&imageIndex, sizeof(int), 1, file);
+    fread(&frames, sizeof(int), 1, file);
+    fread(&sides[0], sizeof(sideData), 1, file);
+    fread(&sides[1], sizeof(sideData), 1, file);
+    fread(&sides[2], sizeof(sideData), 1, file);
+    fread(&sides[3], sizeof(sideData), 1, file);
+}

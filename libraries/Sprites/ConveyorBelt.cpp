@@ -134,3 +134,20 @@ void ConveyorBelt::extraRender(int camX, int camY, int camXPix, int camYPix)
         }
     }
 }
+
+/* Written referencing https://www.geeksforgeeks.org/c/basics-file-handling-c/ */
+void ConveyorBelt::toFile(FILE* file){
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+    fwrite(&imageIndex, sizeof(int), 1, file);
+    fwrite(&heldItem, sizeof(int), 1, file);
+    fwrite(&itemPosition, sizeof(int), 1, file);
+    fwrite(&moveCycles, sizeof(int), 1, file);
+}
+
+void ConveyorBelt::fromFile(FILE* file){
+    fread(&imageIndex, sizeof(int), 1, file);
+    fread(&heldItem, sizeof(int), 1, file);
+    fread(&itemPosition, sizeof(int), 1, file);
+    fread(&moveCycles, sizeof(int), 1, file);
+}

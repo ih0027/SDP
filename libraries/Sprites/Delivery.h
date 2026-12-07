@@ -7,7 +7,7 @@ class Delivery : public Sprite
 {
 private:
     int score;
-    bool isCore;
+    bool isCore, hasImage;
     /* Variables for calulating score per minute */
     int frames = 0, seconds = 0, frameData[60], minData[MIN_ENTRIES];
 
@@ -30,4 +30,7 @@ public:
     }
     void recieve(int id);
     void update(Sprite *above, Sprite *below, Sprite *left, Sprite *right);
+    
+    void toFile(FILE* file);
+    void fromFile(FILE* file);
 };

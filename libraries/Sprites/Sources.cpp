@@ -8,6 +8,7 @@ Garbage::Garbage(bool hasImage){
     hitbox.pose.y = 0;
     hitbox.width = 2;
     hitbox.height = 2;
+    this->hasImage = hasImage;
     if(hasImage){
         images[0] = im.get("landfill.png");
     } else {
@@ -54,8 +55,8 @@ void Source::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
                 active = right;
                 d=2;
             }
-            if (active->canRecieve(d, id)){
-                active->recieve(id);
+            if (active->canRecieve(d, id_)){
+                active->recieve(id_);
                 cycles=0;
                 /* Require a new production signal for next produce */
                 hasSource = false;
@@ -81,7 +82,7 @@ void Source::init(int id, int requiredCycles, std::string name){
     hitbox.width = 1;
     hitbox.height = 1;
     imageIndex = 0;
-    this->id = id;
+    this->id_ = id;
     this->requiredCycles = requiredCycles;
 }
 
@@ -104,4 +105,26 @@ GlassSource::GlassSource(){
  */
 MetalSource::MetalSource(){
     init(3, 10, "MetalSource");
+}
+
+void Source::toFile(FILE* file){
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+    fwrite(&imageIndex, sizeof(int), 1, file);
+    fwrite(&cycles, sizeof(int), 1, file);
+    fwrite(&requiredCycles, sizeof(int), 1, file);
+    fwrite(&hasSource, sizeof(bool), 1, file);
+}
+
+void Source::fromFile(FILE* file){
+    fread(&imageIndex, sizeof(int), 1, file);
+    fread(&cycles, sizeof(int), 1, file);
+    fread(&requiredCycles, sizeof(int), 1, file);
+    fread(&hasSource, sizeof(bool), 1, file);
+}
+
+void Garbage::toFile(FILE* file){
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+    fwrite(&hasImage, sizeof(bool), 1, file);
 }

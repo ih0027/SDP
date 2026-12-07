@@ -6,6 +6,19 @@
  */
 void Delivery::recieve(int id)
 {
+    /* Base items are one point */
+    if(id == 1 || id == 3 || id == 5){
+        score+=1;
+    } else if (id==2||id==4||id==6){
+        /* Processed base items are 2 points */
+        score+=2;
+    } else if (id==7||id==8||id==9){
+        /* Level 2 items are 6 points */
+        score +=6;
+    } else if(id==10){
+        /* Finished items are 20 points */
+        score +=20;
+    }
     score += id; // TODO flesh out scoring system
 }
 
@@ -17,6 +30,7 @@ Delivery::Delivery(bool hasImage, bool isCore)
     hitbox.width = 2;
     hitbox.height = 2;
     this->isCore = isCore;
+    this->hasImage = hasImage;
     if (hasImage)
     {
         images[0] = im.get("Delivery.png");
@@ -83,4 +97,17 @@ void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
             }
         }
     }
+}
+
+void Delivery::toFile(FILE* file){
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+    fwrite(&hasImage, sizeof(bool), 1, file);
+    fwrite(&imageIndex, sizeof(int), 1, file);
+    fwrite(&isCore, sizeof(bool), 1, file);
+}
+
+void Delivery::fromFile(FILE* file){
+    fread(&imageIndex, sizeof(int), 1, file);
+    fread(&isCore, sizeof(bool), 1, file);
 }

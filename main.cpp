@@ -61,6 +61,8 @@ float ObjectivesDone();
 int MaterialsRecycled();
 // Sets the clicker on the objectives
 void clickerOB();
+void save(Sprite *world[GRID_X][GRID_Y]);
+bool load(Sprite *world[GRID_X][GRID_Y]);
 Sprite *preparePlace(int rotation, int lastPlaced);
 
 /* Stores the currently selected sprite to place */
@@ -97,7 +99,8 @@ int main()
     int selectedBeltVarient = 0;
     Position landfillPoses[NUM_LANDFILLS];
 
-    LoadStats();https://linkedin.com/in/isaac-hershhorn-a4329b41
+    LoadStats();
+https: // linkedin.com/in/isaac-hershhorn-a4329b41
     sessionStart = TimeNow();
     int goalvar1, goalvar2, goalvar3;
     for (int i = 0; i < 1; i++)
@@ -131,7 +134,7 @@ int main()
         trashY[i] = Random.RandInt() % GRID_Y;
     }
 
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         factoryx[i] = Random.RandInt() % GRID_X;
         factoryy[i] = Random.RandInt() % GRID_Y;
@@ -143,6 +146,11 @@ int main()
     updateScreen();
     switch (menu())
     {
+    case 1:
+        // Try to load, if there is no save go to new game 
+        if(load(world)){
+            break;
+        }
     case 0:
         // TODO add new game code for randomized nodes
         /* Fill the world with empty sprites */
@@ -154,27 +162,25 @@ int main()
             }
         }
         /* Randomly place landfills */
-        for(int i=0; i<NUM_LANDFILLS; i++){
+        for (int i = 0; i < NUM_LANDFILLS; i++)
+        {
             landfillPoses[i] = {(int)(Random.RandInt() / 32767.0 * 98 + 1), (int)(Random.RandInt() / 32767.0 * 98 + 1)};
             world[landfillPoses[i].x][landfillPoses[i].y] = new Garbage(true);
             world[landfillPoses[i].x][landfillPoses[i].y]->setPose(landfillPoses[i]);
-            world[landfillPoses[i].x+1][landfillPoses[i].y] = new Garbage(false);
-            world[landfillPoses[i].x][landfillPoses[i].y+1] = new Garbage(false);
-            world[landfillPoses[i].x+1][landfillPoses[i].y+1] = new Garbage(false);
+            world[landfillPoses[i].x + 1][landfillPoses[i].y] = new Garbage(false);
+            world[landfillPoses[i].x][landfillPoses[i].y + 1] = new Garbage(false);
+            world[landfillPoses[i].x + 1][landfillPoses[i].y + 1] = new Garbage(false);
         }
-        /* Place the devlivery */
+        /* Place the delivery */
         delete world[49][49];
         delete world[50][49];
         delete world[49][50];
         delete world[50][50];
         world[49][49] = new Delivery(true, false);
-        world[49][49]->setPose(49,49);
+        world[49][49]->setPose(49, 49);
         world[50][49] = new Delivery(false, false);
         world[49][50] = new Delivery(false, false);
         world[50][50] = new Delivery(false, true);
-        break;
-    case 1:
-        // TODO add load game code
         break;
     default:
         cerr << "Invalid selection on game loading";
@@ -225,7 +231,7 @@ int main()
         {
         case 'g': // Game
             background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
-            //calls the lanfills to be randomly placeed in the map
+            // calls the lanfills to be randomly placeed in the map
             /* Process all updates from the world */
             for (int y = 0; y < GRID_Y; y++)
             {
@@ -296,222 +302,245 @@ int main()
                 selectedItem->rotate(rotation);
             }
 
-        // TODO Remove
-        if (keyboardUtil.keyNewPressed(KEY_Y))
-        {
-            int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
-            xPos = xPos / GRID_SIZE;
-            xPos = max(0, xPos);
-            xPos = min(99, xPos);
-            int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
-            yPos = max(0, yPos);
-            yPos = min(99,yPos);
-            yPos = yPos / GRID_SIZE;
-            world[xPos][yPos]->recieve(1);
-        }
-        /* Place logic */
-        if (screenTouched)
-        {
-            /* Calculate the grid position of the cursor */
-            int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
-            xPos = xPos / GRID_SIZE;
-            int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
-            yPos = yPos / GRID_SIZE;
-            /* Prevent placing in the same place repeatedly */
-            if (!mousePressedLast || lastPlacedPose.x != xPos || lastPlacedPose.y != yPos)
+            // TODO Remove
+            if (keyboardUtil.keyNewPressed(KEY_Y))
             {
-
-                if (world[xPos][yPos]->overridable())
+                int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                xPos = xPos / GRID_SIZE;
+                xPos = max(0, xPos);
+                xPos = min(99, xPos);
+                int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                yPos = max(0, yPos);
+                yPos = min(99, yPos);
+                yPos = yPos / GRID_SIZE;
+                world[xPos][yPos]->recieve(1);
+            }
+            /* Place logic */
+            if (screenTouched)
+            {
+                /* Calculate the grid position of the cursor */
+                int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
+                xPos = xPos / GRID_SIZE;
+                int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+                yPos = yPos / GRID_SIZE;
+                /* Prevent placing in the same place repeatedly */
+                if (!mousePressedLast || lastPlacedPose.x != xPos || lastPlacedPose.y != yPos)
                 {
-                    /* Support for drag to place belts */
-                    if (mousePressedLast && lastPlaced == 1 && selectedItem->id() == 1)
-                    {
-                        /* Adjust current placed belt rotation */
-                        if (xPos > lastPlacedPose.x)
-                        {
-                            selectedItem->rotate(4);
-                        }
-                        else if (xPos < lastPlacedPose.x)
-                        {
-                            selectedItem->rotate(2);
-                        }
-                        else if (yPos > lastPlacedPose.y)
-                        {
-                            selectedItem->rotate(3);
-                        }
-                        else if (yPos < lastPlacedPose.y)
-                        {
-                            selectedItem->rotate(1);
-                        }
 
-                        /* Adjust the last placed belt rotation if needed */
-                        if (lastLastPlaced != 1)
+                    if (world[xPos][yPos]->overridable())
+                    {
+                        /* Support for drag to place belts */
+                        if (mousePressedLast && lastPlaced == 1 && selectedItem->id() == 1)
                         {
+                            /* Adjust current placed belt rotation */
                             if (xPos > lastPlacedPose.x)
                             {
-                                world[lastPlacedPose.x][lastPlacedPose.y]->rotate(4);
+                                selectedItem->rotate(4);
                             }
                             else if (xPos < lastPlacedPose.x)
                             {
-                                world[lastPlacedPose.x][lastPlacedPose.y]->rotate(2);
+                                selectedItem->rotate(2);
                             }
                             else if (yPos > lastPlacedPose.y)
                             {
-                                world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
+                                selectedItem->rotate(3);
                             }
                             else if (yPos < lastPlacedPose.y)
                             {
-                                world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
+                                selectedItem->rotate(1);
                             }
-                        }
-                        else
-                        {
-                            /* Make the last placed curved if needed */
-                            /* If in a straight line no need to adjust */
-                            if (!(xPos == lastPlacedPose.x && lastPlacedPose.x == lastlastPlacedPose.x || yPos == lastPlacedPose.y && lastPlacedPose.y == lastlastPlacedPose.y))
+
+                            /* Adjust the last placed belt rotation if needed */
+                            if (lastLastPlaced != 1)
                             {
-                                /* Adjust the last placed to the required curved to continue the line */
-                                delete world[lastPlacedPose.x][lastPlacedPose.y]; // Clear memory to prevent memory leak
-                                /* */
-                                // Moving Vertically; Turning Horizontally
-                                if (xPos > lastPlacedPose.x && lastlastPlacedPose.y > lastPlacedPose.y)
+                                if (xPos > lastPlacedPose.x)
                                 {
-                                    // Moving Up, Turning Right
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
                                     world[lastPlacedPose.x][lastPlacedPose.y]->rotate(4);
                                 }
-                                else if (xPos < lastPlacedPose.x && lastlastPlacedPose.y > lastPlacedPose.y)
+                                else if (xPos < lastPlacedPose.x)
                                 {
-                                    // Moving Up, Turning Left
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
                                     world[lastPlacedPose.x][lastPlacedPose.y]->rotate(2);
                                 }
-                                else if (xPos < lastPlacedPose.x && lastlastPlacedPose.y < lastPlacedPose.y)
+                                else if (yPos > lastPlacedPose.y)
                                 {
-                                    // Moving Down, Turning Left
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(2);
+                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
                                 }
-                                else if (xPos > lastPlacedPose.x && lastlastPlacedPose.y < lastPlacedPose.y)
+                                else if (yPos < lastPlacedPose.y)
                                 {
-                                    // Moving Down, Turning Right
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(4);
+                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
                                 }
+                            }
+                            else
+                            {
+                                /* Make the last placed curved if needed */
+                                /* If in a straight line no need to adjust */
+                                if (!(xPos == lastPlacedPose.x && lastPlacedPose.x == lastlastPlacedPose.x || yPos == lastPlacedPose.y && lastPlacedPose.y == lastlastPlacedPose.y))
+                                {
+                                    /* Adjust the last placed to the required curved to continue the line */
+                                    delete world[lastPlacedPose.x][lastPlacedPose.y]; // Clear memory to prevent memory leak
+                                    /* */
+                                    // Moving Vertically; Turning Horizontally
+                                    if (xPos > lastPlacedPose.x && lastlastPlacedPose.y > lastPlacedPose.y)
+                                    {
+                                        // Moving Up, Turning Right
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(4);
+                                    }
+                                    else if (xPos < lastPlacedPose.x && lastlastPlacedPose.y > lastPlacedPose.y)
+                                    {
+                                        // Moving Up, Turning Left
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(2);
+                                    }
+                                    else if (xPos < lastPlacedPose.x && lastlastPlacedPose.y < lastPlacedPose.y)
+                                    {
+                                        // Moving Down, Turning Left
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(2);
+                                    }
+                                    else if (xPos > lastPlacedPose.x && lastlastPlacedPose.y < lastPlacedPose.y)
+                                    {
+                                        // Moving Down, Turning Right
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(4);
+                                    }
 
-                                // Moving Horizontally; Turning Vertically
-                                else if (yPos < lastPlacedPose.y && lastlastPlacedPose.x < lastPlacedPose.x)
-                                {
-                                    // Moving Right, Turning Up
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
+                                    // Moving Horizontally; Turning Vertically
+                                    else if (yPos < lastPlacedPose.y && lastlastPlacedPose.x < lastPlacedPose.x)
+                                    {
+                                        // Moving Right, Turning Up
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
+                                    }
+                                    else if (yPos > lastPlacedPose.y && lastlastPlacedPose.x < lastPlacedPose.x)
+                                    {
+                                        // Moving Right, Turning Down
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
+                                    }
+                                    else if (yPos < lastPlacedPose.y && lastlastPlacedPose.x > lastPlacedPose.x)
+                                    {
+                                        // Moving Left, Turning Up
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
+                                    }
+                                    else if (yPos > lastPlacedPose.y && lastlastPlacedPose.x > lastPlacedPose.x)
+                                    {
+                                        // Moving Left, Turning Down
+                                        world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
+                                        world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
+                                    }
+                                    world[lastPlacedPose.x][lastPlacedPose.y]->setPose(lastPlacedPose);
                                 }
-                                else if (yPos > lastPlacedPose.y && lastlastPlacedPose.x < lastPlacedPose.x)
-                                {
-                                    // Moving Right, Turning Down
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
-                                }
-                                else if (yPos < lastPlacedPose.y && lastlastPlacedPose.x > lastPlacedPose.x)
-                                {
-                                    // Moving Left, Turning Up
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new RightCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(1);
-                                }
-                                else if (yPos > lastPlacedPose.y && lastlastPlacedPose.x > lastPlacedPose.x)
-                                {
-                                    // Moving Left, Turning Down
-                                    world[lastPlacedPose.x][lastPlacedPose.y] = new LeftCurvedBelt();
-                                    world[lastPlacedPose.x][lastPlacedPose.y]->rotate(3);
-                                }
-                                world[lastPlacedPose.x][lastPlacedPose.y]->setPose(lastPlacedPose);
                             }
                         }
+                        lastLastPlaced = lastPlaced;
+                        lastPlaced = selectedItem->id();
+                        delete world[xPos][yPos]; // Clear memory to prevent memory lead
+                        selectedItem->place(cam, world);
+                        mousePressedLast = true;
+                        lastlastPlacedPose = lastPlacedPose;
+                        lastPlacedPose.x = xPos;
+                        lastPlacedPose.y = yPos;
+                        selectedItem = preparePlace(rotation, lastPlaced);
                     }
-                    lastLastPlaced = lastPlaced;
-                    lastPlaced = selectedItem->id();
-                    delete world[xPos][yPos]; // Clear memory to prevent memory lead
-                    selectedItem->place(cam, world);
-                    mousePressedLast = true;
-                    lastlastPlacedPose = lastPlacedPose;
-                    lastPlacedPose.x = xPos;
-                    lastPlacedPose.y = yPos;
-                    selectedItem = preparePlace(rotation, lastPlaced);
                 }
-            }
-        }
-        else
-        {
-            mousePressedLast = false;
-            lastLastPlaced = 0;
-            lastPlaced = 0;
-        }
-
-        /* Update selectedItem */
-        if (Keyboard.isPressed(KEY_0))
-        {
-            delete selectedItem;
-            selectedItem = new EmptySprite();
-            selectedItem->rotate(rotation);
-        }
-        else if (keyboardUtil.keyNewPressed(KEY_1))
-        {
-            /* Cycle through conveyor belts */
-            if (selectedItem->id() == 1)
-            {
-                delete selectedItem;
-                selectedItem = new LeftCurvedBelt();
-            }
-            else if (selectedItem->id() == 2)
-            {
-                delete selectedItem;
-                selectedItem = new RightCurvedBelt();
             }
             else
             {
-                delete selectedItem;
-                selectedItem = new ConveyorBelt();
+                mousePressedLast = false;
+                lastLastPlaced = 0;
+                lastPlaced = 0;
             }
-            selectedItem->rotate(rotation);
-        } else if (keyboardUtil.keyNewPressed(KEY_2)){
-            if(selectedItem->id() == 4){
+
+            /* Update selectedItem */
+            if (Keyboard.isPressed(KEY_0))
+            {
                 delete selectedItem;
-                selectedItem = new MetalSource();
-            } else if (selectedItem->id() == 5){
-                delete selectedItem;
-                selectedItem = new GlassSource();
-            } else {
-                delete selectedItem;
-                selectedItem = new PlasticSource();
+                selectedItem = new EmptySprite();
+                selectedItem->rotate(rotation);
             }
-            selectedItem->rotate(rotation);
-        } else if(keyboardUtil.keyNewPressed(KEY_3)){
-            if(selectedItem->id() == 10){
-                delete selectedItem;
-                selectedItem = new MetalSmelter();
-            } else if (selectedItem->id() == 11){
-                delete selectedItem;
-                selectedItem = new GlassSmelter();
-            }else {
-                delete selectedItem;
-                selectedItem = new PlasticSmelter();
+            else if (keyboardUtil.keyNewPressed(KEY_1))
+            {
+                /* Cycle through conveyor belts */
+                if (selectedItem->id() == 1)
+                {
+                    delete selectedItem;
+                    selectedItem = new LeftCurvedBelt();
+                }
+                else if (selectedItem->id() == 2)
+                {
+                    delete selectedItem;
+                    selectedItem = new RightCurvedBelt();
+                }
+                else
+                {
+                    delete selectedItem;
+                    selectedItem = new ConveyorBelt();
+                }
+                selectedItem->rotate(rotation);
             }
-        } else if(keyboardUtil.keyNewPressed(KEY_4)){
-            if(selectedItem->id() == 20){
-                delete selectedItem;
-                selectedItem = new MetalPlasticProducer();
-            } else if (selectedItem->id() == 21){
-                delete selectedItem;
-                selectedItem = new GlassPlasticProducer();
-            } else {
-                delete selectedItem;
-                selectedItem = new MetalGlassProducer();
+            else if (keyboardUtil.keyNewPressed(KEY_2))
+            {
+                if (selectedItem->id() == 4)
+                {
+                    delete selectedItem;
+                    selectedItem = new MetalSource();
+                }
+                else if (selectedItem->id() == 5)
+                {
+                    delete selectedItem;
+                    selectedItem = new GlassSource();
+                }
+                else
+                {
+                    delete selectedItem;
+                    selectedItem = new PlasticSource();
+                }
+                selectedItem->rotate(rotation);
             }
-        } else if(keyboardUtil.keyNewPressed(KEY_5)){
-            delete selectedItem;
-            selectedItem = new FinalProducer();
-        }
-        LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
+            else if (keyboardUtil.keyNewPressed(KEY_3))
+            {
+                if (selectedItem->id() == 10)
+                {
+                    delete selectedItem;
+                    selectedItem = new MetalSmelter();
+                }
+                else if (selectedItem->id() == 11)
+                {
+                    delete selectedItem;
+                    selectedItem = new GlassSmelter();
+                }
+                else
+                {
+                    delete selectedItem;
+                    selectedItem = new PlasticSmelter();
+                }
+            }
+            else if (keyboardUtil.keyNewPressed(KEY_4))
+            {
+                if (selectedItem->id() == 20)
+                {
+                    delete selectedItem;
+                    selectedItem = new MetalPlasticProducer();
+                }
+                else if (selectedItem->id() == 21)
+                {
+                    delete selectedItem;
+                    selectedItem = new GlassPlasticProducer();
+                }
+                else
+                {
+                    delete selectedItem;
+                    selectedItem = new MetalGlassProducer();
+                }
+            }
+            else if (keyboardUtil.keyNewPressed(KEY_5))
+            {
+                delete selectedItem;
+                selectedItem = new FinalProducer();
+            }
+            LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
 
             Objective.render();
             Monkey->Draw(120, -10);
@@ -524,8 +553,8 @@ int main()
                 state = 'm';
             }
 
-            //Checks to see if maxpoints has been completed then brings the pop up
-            if(scorePerMin >= MAXPOINTS && !gameCompleted)
+            // Checks to see if maxpoints has been completed then brings the pop up
+            if (scorePerMin >= MAXPOINTS && !gameCompleted)
             {
                 gameCompleted = true;
                 SaveStats();
@@ -534,179 +563,179 @@ int main()
             break;
         case 'o': // Objectives
 
-        /**
-         * @brief Basic cosmetics in the task bar
-         * @author Brady Parker
-         * Uses clicker to track how many objectives one has done
-         * referenced https://www.geeksforgeeks.org/c/bool-in-c/
-         */
-        OBJbackground->Draw(0, 0);
-        LCD.SetFontColor(BISQUE);
-        LCD.FillRectangle(100, 0, 120, 240);
-        LCD.SetFontColor(BLACK);
-        LCD.DrawRectangle(100, 0, 120, 240);
-        drop11.acceleration(1.0 / FPS);
-        drop11.falling();
-        drop12.acceleration(1.0 / FPS);
-        drop12.falling();
-        LCD.SetFontScale(.5);
-        // Objective 1
-        LCD.SetFontColor(DARKGOLDENROD);
-        LCD.FillRectangle(120, 30, 80, 60);
-        LCD.SetFontColor(BLACK);
-        LCD.DrawRectangle(120, 30, 80, 60);
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt("OBJECTIVE 1", 125, 30);
-        LCD.WriteAt("Recycle", 125, 40);
-        // finding a random integer for goal
-        LCD.WriteAt((goalvar1), 125, 50);
-        LCD.WriteAt("Materials", 125, 60);
-        LCD.SetFontColor(LIGHTGRAY);
-        LCD.FillRectangle(125, 75, 70, 8);
+            /**
+             * @brief Basic cosmetics in the task bar
+             * @author Brady Parker
+             * Uses clicker to track how many objectives one has done
+             * referenced https://www.geeksforgeeks.org/c/bool-in-c/
+             */
+            OBJbackground->Draw(0, 0);
+            LCD.SetFontColor(BISQUE);
+            LCD.FillRectangle(100, 0, 120, 240);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(100, 0, 120, 240);
+            drop11.acceleration(1.0 / FPS);
+            drop11.falling();
+            drop12.acceleration(1.0 / FPS);
+            drop12.falling();
+            LCD.SetFontScale(.5);
+            // Objective 1
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 30, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 30, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 1", 125, 30);
+            LCD.WriteAt("Recycle", 125, 40);
+            // finding a random integer for goal
+            LCD.WriteAt((goalvar1), 125, 50);
+            LCD.WriteAt("Materials", 125, 60);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 75, 70, 8);
 
-        // Objective 2
-        LCD.SetFontColor(DARKGOLDENROD);
-        LCD.FillRectangle(120, 100, 80, 60);
-        LCD.SetFontColor(BLACK);
-        LCD.DrawRectangle(120, 100, 80, 60);
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt("OBJECTIVE 2", 125, 100);
-        LCD.WriteAt("Find", 125, 110);
-        LCD.WriteAt((goalvar2), 125, 120);
-        LCD.WriteAt("Landfills", 125, 130);
-        LCD.SetFontColor(LIGHTGRAY);
-        LCD.FillRectangle(125, 145, 70, 8);
+            // Objective 2
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 100, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 100, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 2", 125, 100);
+            LCD.WriteAt("Find", 125, 110);
+            LCD.WriteAt((goalvar2), 125, 120);
+            LCD.WriteAt("Landfills", 125, 130);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 145, 70, 8);
 
-        // Objective 3
-        LCD.SetFontColor(DARKGOLDENROD);
-        LCD.FillRectangle(120, 170, 80, 60);
-        LCD.SetFontColor(BLACK);
-        LCD.DrawRectangle(120, 170, 80, 60);
-        LCD.SetFontColor(WHITE);
-        LCD.WriteAt("OBJECTIVE 3", 125, 170);
-        LCD.WriteAt("Place", 125, 180);
-        LCD.WriteAt((goalvar3), 125, 190);
-        LCD.WriteAt("Belts Down", 125, 200);
-        LCD.SetFontColor(LIGHTGRAY);
-        LCD.FillRectangle(125, 215, 70, 8);
-        LCD.SetFontScale(1);
+            // Objective 3
+            LCD.SetFontColor(DARKGOLDENROD);
+            LCD.FillRectangle(120, 170, 80, 60);
+            LCD.SetFontColor(BLACK);
+            LCD.DrawRectangle(120, 170, 80, 60);
+            LCD.SetFontColor(WHITE);
+            LCD.WriteAt("OBJECTIVE 3", 125, 170);
+            LCD.WriteAt("Place", 125, 180);
+            LCD.WriteAt((goalvar3), 125, 190);
+            LCD.WriteAt("Belts Down", 125, 200);
+            LCD.SetFontColor(LIGHTGRAY);
+            LCD.FillRectangle(125, 215, 70, 8);
+            LCD.SetFontScale(1);
 
-        // Clicks the rectangle of goals to document and save it
-        Increment1.render();
-        Increment2.render();
-        Increment3.render();
-        LCD.SetFontColor(BLACK);
-        LCD.FillRectangle(220, 0, 130, 25);
-        LCD.SetFontColor(RED);
-        LCD.WriteAt(OBJECTSCOMP, 220, 0);
-        LCD.SetFontColor(WHITE);
+            // Clicks the rectangle of goals to document and save it
+            Increment1.render();
+            Increment2.render();
+            Increment3.render();
+            LCD.SetFontColor(BLACK);
+            LCD.FillRectangle(220, 0, 130, 25);
+            LCD.SetFontColor(RED);
+            LCD.WriteAt(OBJECTSCOMP, 220, 0);
+            LCD.SetFontColor(WHITE);
 
-        if (Increment1.isPressed())
-        {
-            ObjectivesDone();
-        }
-        else if (Increment2.isPressed())
-        {
-            ObjectivesDone();
-        }
-        else if (Increment3.isPressed())
-        {
-            ObjectivesDone();
-        }
-
-        Objective.render();
-        Monkey->Draw(120, -10);
-        if (Objective.isPressed())
-        {
-            state = 'g';
-        }
-        break;
-    case 'm': // Pause menu
-        /* Render the world as a backgrosund */
-        background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
-        for (int y = 0; y < GRID_Y; y++)
-        {
-            for (int x = 0; x < GRID_X; x++)
+            if (Increment1.isPressed())
             {
-                world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+                ObjectivesDone();
             }
-        }
-        itemRenderer.blitz();
-        /* Grey out the world */
-        greyOut->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+            else if (Increment2.isPressed())
+            {
+                ObjectivesDone();
+            }
+            else if (Increment3.isPressed())
+            {
+                ObjectivesDone();
+            }
 
-        // TODO Add buttons and functionality. Should be able to return to main menu, resume, or save and quit. Render buttons over normal world
-        LCD.SetFontScale(.5);
-        drop13.acceleration(1.0 / FPS);
-        drop13.falling();
-        drop14.acceleration(1.0 / FPS);
-        drop14.falling();
-        drop15.acceleration(1.0 / FPS);
-        drop15.falling();
-        drop16.acceleration(1.0 / FPS);
-        drop16.falling();
-        drop17.acceleration(1.0 / FPS);
-        drop17.falling();
-        drop18.acceleration(1.0 / FPS);
-        drop18.falling();
-        LOGO->Draw(0, -20);
-        Pause1MM.render();
-        Pause2R.render();
-        Pause3SQ.render();
-        Pause4G.render();
-        LCD.SetFontScale(1);
+            Objective.render();
+            Monkey->Draw(120, -10);
+            if (Objective.isPressed())
+            {
+                state = 'g';
+            }
+            break;
+        case 'm': // Pause menu
+            /* Render the world as a backgrosund */
+            background->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+            for (int y = 0; y < GRID_Y; y++)
+            {
+                for (int x = 0; x < GRID_X; x++)
+                {
+                    world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
+                }
+            }
+            itemRenderer.blitz();
+            /* Grey out the world */
+            greyOut->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
 
-        if (Pause2R.isPressed())
-        {
-            state = 'g';
-        }
-        else if (Pause4G.isPressed())
-        {
-            state = 'o';
-        }
-        else if (Pause3SQ.isPressed())
-        {
-            // save game
-            SaveStats();
-            quit = true;
-        }
-        else if (Pause1MM.isPressed())
-        {
-            SaveStats();
-            Sleep(800);
-            menu();
-            state = 'g';
-        }
-        break;
-        case 'p': 
-        //game finish popup when completing points per minute
-        gamefinishpopup(completion, totalPlaytime(), MATERIALRCLD, OBJECTSCOMP);
-        if (Keyboard.isPressed(KEY_ESCAPE))
+            // TODO Add buttons and functionality. Should be able to return to main menu, resume, or save and quit. Render buttons over normal world
+            LCD.SetFontScale(.5);
+            drop13.acceleration(1.0 / FPS);
+            drop13.falling();
+            drop14.acceleration(1.0 / FPS);
+            drop14.falling();
+            drop15.acceleration(1.0 / FPS);
+            drop15.falling();
+            drop16.acceleration(1.0 / FPS);
+            drop16.falling();
+            drop17.acceleration(1.0 / FPS);
+            drop17.falling();
+            drop18.acceleration(1.0 / FPS);
+            drop18.falling();
+            LOGO->Draw(0, -20);
+            Pause1MM.render();
+            Pause2R.render();
+            Pause3SQ.render();
+            Pause4G.render();
+            LCD.SetFontScale(1);
+
+            if (Pause2R.isPressed())
+            {
+                state = 'g';
+            }
+            else if (Pause4G.isPressed())
+            {
+                state = 'o';
+            }
+            else if (Pause3SQ.isPressed())
+            {
+                // save game
+                SaveStats();
+                save(world);
+                quit = true;
+            }
+            else if (Pause1MM.isPressed())
+            {
+                SaveStats();
+                Sleep(800);
+                menu();
+                state = 'g';
+            }
+            break;
+        case 'p':
+            // game finish popup when completing points per minute
+            gamefinishpopup(completion, totalPlaytime(), MATERIALRCLD, OBJECTSCOMP);
+            if (Keyboard.isPressed(KEY_ESCAPE))
             {
                 state = 'm';
             }
-        break;
+            break;
+        }
 
+        /* Processes that run no matter what state the game is in */
+        // this updates the time automaticly and writes them to the file every 10 seconds
+        if (TimeNow() - lastSave > 10)
+        {
+            SaveStats();
+            lastSave = TimeNow();
+        }
+
+        updateScreen();
+        endFrame();
     }
-
-    /* Processes that run no matter what state the game is in */
-    // this updates the time automaticly and writes them to the file every 10 seconds
-    if (TimeNow() - lastSave > 10)
-    {
-        SaveStats();
-        lastSave = TimeNow();
-    }
-
-    updateScreen();
-    endFrame();
-}
 }
 
 /* Function definitions */
 /**
  * @brief finds a random position in the map to draw an object
- * @param amountplace find how many are generated and places that many 
- * @author Brady Parker 
+ * @param amountplace find how many are generated and places that many
+ * @author Brady Parker
  * This uses divisions to find the remainder to make sure it will be located in the map then places it at those x and y cords
  */
 void randomImagePlacementTrash(FEHImage *image, int amountplace, Camera cam)
@@ -722,21 +751,21 @@ void randomImagePlacementTrash(FEHImage *image, int amountplace, Camera cam)
 }
 
 /**
- * @brief pop up for game completion 
- * @param image lets you upload an image for the background 
+ * @brief pop up for game completion
+ * @param image lets you upload an image for the background
  * @param time pulls the time for the save file and writes how long the game is played
- * @param materials pulls the amount of materials and puts it onto the screen 
+ * @param materials pulls the amount of materials and puts it onto the screen
  * @param objectives pulls how many objectives and puts it onto the screen
- * @author Brady Parker 
+ * @author Brady Parker
  * Lets you return back to the main menu after the popup
  */
 void gamefinishpopup(FEHImage *image, float time, int materials, float objectives)
 {
-    image->Draw(0,0);
+    image->Draw(0, 0);
     LCD.SetFontColor(BLACK);
-    LCD.FillRectangle(60,180,200,60);
+    LCD.FillRectangle(60, 180, 200, 60);
     LCD.SetFontColor(ORANGE);
-    LCD.DrawRectangle(60,180,200,60);
+    LCD.DrawRectangle(60, 180, 200, 60);
     LCD.SetFontScale(.5);
     LCD.WriteAt("TIME PLAYED", 65, 185);
     LCD.WriteAt(time, 205, 185);
@@ -746,16 +775,15 @@ void gamefinishpopup(FEHImage *image, float time, int materials, float objective
     LCD.WriteAt(objectives, 205, 215);
     LCD.SetFontColor(WHITE);
     LCD.SetFontScale(1);
-
 }
 void randomImagePlacementFactory(FEHImage *image, int amountplace, Camera cam)
 {
     int x, y;
-    for(int i = 0; i < amountplace; i++)
+    for (int i = 0; i < amountplace; i++)
     {
         x = (factoryx[i] - cam.PanX) * GRID_SIZE - cam.xPix;
         y = (factoryy[i] - cam.PanY) * GRID_SIZE - cam.yPix;
-        image->Draw(x,y);
+        image->Draw(x, y);
     }
 }
 
@@ -1241,37 +1269,131 @@ Sprite *preparePlace(int rotation, int lastPlaced)
     case (3):
         newSprite = new RightCurvedBelt();
         break;
-    case(4):
+    case (4):
         newSprite = new PlasticSource();
         break;
-    case(5):
+    case (5):
         newSprite = new MetalSource();
         break;
-    case(6):
+    case (6):
         newSprite = new GlassSource();
-        break; 
-    case(10):
+        break;
+    case (10):
         newSprite = new PlasticSmelter();
         break;
-    case(11):
+    case (11):
         newSprite = new MetalSmelter();
         break;
-    case(12):
+    case (12):
         newSprite = new GlassSmelter();
         break;
-    case(20):
+    case (20):
         newSprite = new MetalGlassProducer();
         break;
-    case(21):
+    case (21):
         newSprite = new MetalPlasticProducer();
         break;
-    case(22):
+    case (22):
         newSprite = new GlassPlasticProducer();
         break;
-    case(30):
+    case (30):
         newSprite = new FinalProducer();
         break;
     }
     newSprite->rotate(rotation);
     return newSprite;
+}
+
+void save(Sprite *world[GRID_X][GRID_Y])
+{
+    FILE *fptr = fopen("game.sav", "wb");
+    if (fptr == NULL)
+    {
+        throw;
+    }
+    for (int y = 0; y < GRID_Y; y++)
+    {
+        for (int x = 0; x < GRID_X; x++)
+        {
+            world[x][y]->toFile(fptr);
+        }
+    }
+    fclose(fptr);
+}
+
+bool load(Sprite *world[GRID_X][GRID_Y])
+{
+    FILE *fptr = fopen("game.sav", "rb");
+    if (fptr == NULL)
+    {
+        fclose(fptr);
+        return false;
+    }
+    int id;
+    bool b;
+    for (int y = 0; y < GRID_Y; y++)
+    {
+        for (int x = 0; x < GRID_X; x++)
+        {
+            fread(&id, sizeof(int), 1, fptr);
+            cout << x << " " << y << " " << id << endl;
+            switch (id)
+            {
+            case 1:
+                world[x][y] = new ConveyorBelt();
+                break;
+            case -2:
+                fread(&b, sizeof(b), 1, fptr);
+                world[x][y] = new Delivery(b, false);
+                break;
+            case 0:
+                world[x][y] = new EmptySprite();
+                break;
+            case 2:
+                world[x][y] = new LeftCurvedBelt();
+                break;
+            case 3:
+                world[x][y] = new RightCurvedBelt();
+                break;
+            case 10:
+                world[x][y] = new PlasticSmelter();
+                break;
+            case 11:
+                world[x][y] = new MetalSmelter();
+                break;
+            case 12:
+                world[x][y] = new GlassSmelter();
+                break;
+            case 20:
+                world[x][y] = new MetalGlassProducer();
+                break;
+            case 21:
+                world[x][y] = new MetalPlasticProducer();
+                break;
+            case 22:
+                world[x][y] = new GlassPlasticProducer();
+                break;
+            case 30:
+                world[x][y] = new FinalProducer();
+                break;
+            case -1:
+                fread(&b, sizeof(b), 1, fptr);
+                world[x][y] = new Garbage(b);
+                break;
+            case 4:
+                world[x][y] = new PlasticSource();
+                break;
+            case 5:
+                world[x][y] = new MetalSource();
+                break;
+            case 6:
+                world[x][y] = new GlassSource();
+                break;
+            }
+            world[x][y]->fromFile(fptr);
+            world[x][y]->setPose(x, y);
+        }
+    }
+    fclose(fptr);
+    return true;
 }

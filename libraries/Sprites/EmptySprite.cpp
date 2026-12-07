@@ -27,3 +27,9 @@ EmptySprite::EmptySprite()
     hitbox.pose.y = 0;
     imageIndex = 0;
 }
+
+void EmptySprite::toFile(FILE *file)
+{
+    int id = this->id();
+    fwrite(&id, sizeof(int), 1, file);
+}

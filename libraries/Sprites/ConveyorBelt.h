@@ -25,4 +25,7 @@ public:
 
     bool canRecieve(int direction, int item);
     void extraRender(int camX, int camY, int camXPix, int camYPix);
+
+    void toFile(FILE* file);
+    void fromFile(FILE* file);
 };
