@@ -487,10 +487,25 @@ int main()
             selectedItem->rotate(rotation);
         } else if(keyboardUtil.keyNewPressed(KEY_3)){
             if(selectedItem->id() == 10){
-
-            } else {
+                delete selectedItem;
+                selectedItem = new MetalSmelter();
+            } else if (selectedItem->id() == 11){
+                delete selectedItem;
+                selectedItem = new GlassSmelter();
+            }else {
                 delete selectedItem;
                 selectedItem = new PlasticSmelter();
+            }
+        } else if(keyboardUtil.keyNewPressed(KEY_4)){
+            if(selectedItem->id() == 20){
+                delete selectedItem;
+                selectedItem = new MetalPlasticProducer();
+            } else if (selectedItem->id() == 21){
+                delete selectedItem;
+                selectedItem = new GlassPlasticProducer();
+            } else {
+                delete selectedItem;
+                selectedItem = new MetalGlassProducer();
             }
         }
         LCD.WriteAt(fps.getAverage(), 0, 0); // Writes FPS to the screen
@@ -1252,6 +1267,21 @@ Sprite *preparePlace(int rotation, int lastPlaced)
         break; 
     case(10):
         newSprite = new PlasticSmelter();
+        break;
+    case(11):
+        newSprite = new MetalSmelter();
+        break;
+    case(12):
+        newSprite = new GlassSmelter();
+        break;
+    case(20):
+        newSprite = new MetalGlassProducer();
+        break;
+    case(21):
+        newSprite = new MetalPlasticProducer();
+        break;
+    case(22):
+        newSprite = new GlassPlasticProducer();
         break;
     }
     newSprite->rotate(rotation);
