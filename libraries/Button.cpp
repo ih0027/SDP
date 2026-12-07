@@ -121,3 +121,7 @@ void Button::setDimensions(int width, int height)
     this->width = width;
     this->height = height;
 }
+
+void Button::setColor(unsigned int color){
+    this->buttonColor = color;
+}

@@ -81,6 +81,10 @@ void Delivery::update(Sprite *above, Sprite *below, Sprite *left, Sprite *right)
                 s+=frameData[i];
             }
             minData[seconds] = s;
+            /* Add to material recycled */
+            MATERIALRCLD+=std::max(0,s);
+            MATERIALRCLD = std::max(MATERIALRCLD, 0);
+            std::cout << s << " " << MATERIALRCLD;
             seconds++;
             /* Update score per min */
             s=0;

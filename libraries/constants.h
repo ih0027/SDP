@@ -32,3 +32,7 @@ extern float sessionStart;
 extern float scorePerMin;
 extern float MAXPOINTS;
 extern bool gameCompleted;
+
+/* Constants for tracking objectives*/
+extern bool obj1, obj2, obj3;
+extern int beltsDown;
