@@ -91,3 +91,17 @@ void Source::init(int id, int requiredCycles, std::string name){
 PlasticSource::PlasticSource(){
     init(1, 10, "PlasticSource");
 }
+
+/**
+ * @brief Creates a new glass source
+ */
+GlassSource::GlassSource(){
+    init(5, 10, "GlassSource");
+}
+
+/**
+ * @brief Creates a new glass source
+ */
+MetalSource::MetalSource(){
+    init(3, 10, "MetalSource");
+}

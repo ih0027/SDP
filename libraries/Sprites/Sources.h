@@ -38,3 +38,21 @@ class PlasticSource : public Source{
         }
 
 };
+
+class MetalSource : public Source{
+    public:
+        MetalSource();
+        int id(){
+            return 5;
+        }
+
+};
+
+class GlassSource : public Source{
+    public:
+        GlassSource();
+        int id(){
+            return 6;
+        }
+
+};

@@ -97,7 +97,7 @@ int main()
     int selectedBeltVarient = 0;
     Position landfillPoses[NUM_LANDFILLS];
 
-    LoadStats();
+    LoadStats();https://linkedin.com/in/isaac-hershhorn-a4329b41
     sessionStart = TimeNow();
     int goalvar1, goalvar2, goalvar3;
     for (int i = 0; i < 1; i++)
@@ -301,7 +301,11 @@ int main()
         {
             int xPos = cam.xPix + mouseX + cam.PanX * GRID_SIZE;
             xPos = xPos / GRID_SIZE;
+            xPos = max(0, xPos);
+            xPos = min(99, xPos);
             int yPos = cam.yPix + mouseY + cam.PanY * GRID_SIZE;
+            yPos = max(0, yPos);
+            yPos = min(99,yPos);
             yPos = yPos / GRID_SIZE;
             world[xPos][yPos]->recieve(1);
         }
@@ -471,7 +475,11 @@ int main()
             selectedItem->rotate(rotation);
         } else if (keyboardUtil.keyNewPressed(KEY_2)){
             if(selectedItem->id() == 4){
-                
+                delete selectedItem;
+                selectedItem = new MetalSource();
+            } else if (selectedItem->id() == 5){
+                delete selectedItem;
+                selectedItem = new GlassSource();
             } else {
                 delete selectedItem;
                 selectedItem = new PlasticSource();
@@ -605,6 +613,7 @@ int main()
                 world[x][y]->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
             }
         }
+        itemRenderer.blitz();
         /* Grey out the world */
         greyOut->render(cam.PanX, cam.PanY, cam.xPix, cam.yPix);
 
@@ -1235,6 +1244,12 @@ Sprite *preparePlace(int rotation, int lastPlaced)
     case(4):
         newSprite = new PlasticSource();
         break;
+    case(5):
+        newSprite = new MetalSource();
+        break;
+    case(6):
+        newSprite = new GlassSource();
+        break; 
     case(10):
         newSprite = new PlasticSmelter();
         break;
