@@ -103,7 +103,7 @@ int main()
     for (int i = 0; i < 1; i++)
     {
         goalvar1 = Random.RandInt();
-        while (goalvar1 < 20 || goalvar1 > 60)
+        while (goalvar1 < 200 || goalvar1 > 260)
         {
             goalvar1 = Random.RandInt();
         }
@@ -119,7 +119,7 @@ int main()
     for (int i = 0; i < 1; i++)
     {
         goalvar3 = Random.RandInt();
-        while (goalvar3 < 10 || goalvar3 > 30)
+        while (goalvar3 < 100 || goalvar3 > 150)
         {
             goalvar3 = Random.RandInt();
         }
